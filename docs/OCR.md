@@ -82,6 +82,15 @@ Tela de desenvolvimento: **Perfil → "Testar leitura de nota (OCR)"**. Ela não
 
 A CPU de desktop é muito mais rápida que a de um iPhone. Por isso o número que decide o critério é a medição no aparelho.
 
+## Calibragem com notas reais (web, Tesseract.js)
+
+Medida com 8 fotos reais de baixa resolução (cupons matriciais, NFC-e, 3 DANFEs, cupom de 2013), usadas só localmente e descartadas; nada disso está no repositório. `scripts/ocr-calibrate.mjs --dir <imagens> --truth <json>` repete a medição (sem dados embutidos).
+
+- **Pré-processamento** (`src/domain/ocr/imageOps.ts`, `src/services/ocr/preprocess.web.ts`): ampliar para ~2000 px e tons de cinza foi o maior ganho (total 1/6 → 3/6 no texto lido). Normalização de fundo e binarização (Sauvola) não melhoraram sozinhas, mas entram na 3ª passada porque erram em lugares diferentes.
+- **Passadas** (PSM 3 → 6 → 11): param quando data, total e emitente já foram lidos; o resultado é fundido por campo (`mergeDocuments`), com votação do total.
+- **Parser por tipo** (`src/domain/ocr/parseDocument.ts`): CNPJ e chave de acesso só entram com dígito verificador válido; NFC-e usa o VALOR A PAGAR; itens de DANFE ficam para revisão manual; CPF nunca é extraído.
+- **O que não dá no Tesseract.js**: texto de ~8 px (DANFEs de ~400 px de largura), matricial muito borrado e foto torta com sombra forte. Para esses, o formulário informa o que não foi lido e segue manual. Foto próxima, plana, de frente e bem iluminada é o que mais ajuda.
+
 ## Limitações conhecidas
 
 - O Tesseract.js é menos preciso que o ML Kit em notas térmicas apagadas, amassadas ou com pouca luz.

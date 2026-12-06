@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { Screen } from '@/components/ui/Screen';
 import { ocrLimits } from '@/config/app';
-import { countSuggestedFields, parseInvoice, type InvoiceDraft } from '@/domain/ocr/parseInvoice';
+import { mergeDocuments, parseDocument } from '@/domain/ocr/parseDocument';
+import { countSuggestedFields, type InvoiceDraft } from '@/domain/ocr/parseInvoice';
 import { pickImage } from '@/services/image/pickImage';
 import { prepareImageForOcr } from '@/services/image/prepareImage';
 import { ocrProvider } from '@/services/ocr/provider';
@@ -53,7 +54,7 @@ export default function OcrSpikeScreen() {
         run,
         seconds: (Date.now() - started) / 1000,
         provider: ocr.provider,
-        draft: parseInvoice(ocr.text),
+        draft: mergeDocuments((ocr.passes ?? [ocr.text]).map(parseDocument)),
         lines: ocr.lines,
       });
     } catch (e) {

@@ -9,6 +9,8 @@ export interface OcrText {
   provider: OcrProviderId;
   text: string;
   lines: string[];
+  /** Texto de cada passada do leitor (web: até 3 modos); o parser lê cada uma e funde por campo. */
+  passes?: string[];
   durationMs: number;
 }
 

@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { imageLimits } from '@/config/app';
-import { parseInvoice, type InvoiceDraft } from '@/domain/ocr/parseInvoice';
+import type { InvoiceDraft } from '@/domain/ocr/parseInvoice';
+import { mergeDocuments, parseDocument, type DocumentDraft } from '@/domain/ocr/parseDocument';
 import { errorMessage } from '@/services/errors';
 import { type ImageSource, pickImage } from '@/services/image/pickImage';
 import { prepareImageForUpload } from '@/services/image/prepareImageForUpload';
@@ -39,7 +40,7 @@ export interface InvoiceOcrState {
   image: PickedImage | null;
   status: OcrStatus;
   progress: OcrProgress | null;
-  draft: InvoiceDraft | null;
+  draft: DocumentDraft | null;
   provider: OcrProviderId | null;
   seconds: number | null;
   error: string | null;
@@ -69,7 +70,7 @@ export function useInvoiceOcr(onRead: (draft: InvoiceDraft) => void) {
     const started = Date.now();
     try {
       const ocr = await ocrProvider.recognize(image.uri, (progress) => setState((s) => ({ ...s, progress })));
-      const draft = parseInvoice(ocr.text);
+      const draft = mergeDocuments((ocr.passes ?? [ocr.text]).map(parseDocument));
       setState((s) => ({ ...s, status: 'done', progress: null, draft, provider: ocr.provider, seconds: (Date.now() - started) / 1000 }));
       onReadRef.current(draft);
     } catch {

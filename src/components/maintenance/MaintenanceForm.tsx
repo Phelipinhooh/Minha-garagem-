@@ -201,7 +201,7 @@ export function MaintenanceForm({
               tone={ocrApplied ? 'success' : 'warning'}
               message={
                 ocrApplied
-                  ? `Leitura concluída em ${ocr.seconds?.toFixed(1)} s. Os campos marcados com “Lido da nota, confira” foram preenchidos: revise e corrija antes de salvar.`
+                  ? `Leitura concluída em ${ocr.seconds?.toFixed(1)} s. Os campos marcados com “Lido da nota, confira” foram preenchidos: revise e corrija antes de salvar.${ocr.draft.missing.length ? ` Não consegui ler: ${ocr.draft.missing.join(', ')}. Preencha à mão ou tente ler de novo com a nota mais perto e bem iluminada.` : ''}`
                   : 'Não conseguimos identificar dados nesta foto. A foto continua anexada; preencha os campos manualmente.'
               }
             />
