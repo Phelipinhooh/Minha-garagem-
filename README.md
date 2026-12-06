@@ -47,6 +47,7 @@ Sem Supabase configurado, o app abre em modo de **pré-visualização** (só for
 | `npm run test:web-smoke` | Build web + teste de fumaça no Chromium (Playwright do ambiente), incluindo o OCR com notas fictícias |
 | `npm run test:web-auth` | Build web de produção apontando para o Supabase local + E2E de cadastro, login, recuperação de senha, perfil, consentimentos e exportação |
 | `npm run test:web-maintenance` | Build web de produção contra o Supabase local + E2E de Manutenções (OCR da nota fictícia, revisão, itens, hodômetro, retroativa, tipo personalizado, garantia, histórico, edição, exclusão) |
+| `npm run test:web-history` | Build de produção contra o Supabase local + E2E do Histórico (filtros, persistência, dados do OCR, correção auditada do km) |
 | `npm run test:web-iphone` | Build de pré-visualização + fluxo do iPhone 13 (Safari e tela cheia com áreas seguras): layout das abas e seletor de fotos do teste de OCR. `IPHONE_BASE_URL=<url>` roda contra um deploy |
 | `npm run test:web-garage` | Build web de produção contra o Supabase local + E2E da Garagem (catálogo, manual, foto fictícia, km, edição, exclusão) |
 | `npm run legal:export` | Regenera `docs/legal/*.md` a partir dos textos do app (`--check` só confere) |
@@ -103,4 +104,5 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 | 4. Garagem | Concluída e aprovada |
 | 5. Manutenções | Concluída e aprovada (Supabase local) |
 | Web de homologação | No ar: https://minha-garagem.expo.app (pré-visualização de telas, sem backend), com a correção de layout e do seletor de fotos do iPhone; aguarda a confirmação do proprietário no aparelho |
-| 6 a 9 | Pendentes |
+| 6. Histórico | Concluída (Supabase local); aguarda aprovação |
+| 7 a 9 | Pendentes |

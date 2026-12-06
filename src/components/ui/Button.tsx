@@ -9,9 +9,10 @@ interface ButtonProps {
   loading?: boolean;
   disabled?: boolean;
   accessibilityHint?: string;
+  testID?: string;
 }
 
-export function Button({ label, onPress, variant = 'primary', loading, disabled, accessibilityHint }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', loading, disabled, accessibilityHint, testID }: ButtonProps) {
   const isDisabled = disabled || loading;
   return (
     <Pressable
@@ -21,6 +22,7 @@ export function Button({ label, onPress, variant = 'primary', loading, disabled,
       accessibilityState={{ disabled: !!isDisabled, busy: !!loading }}
       disabled={isDisabled}
       onPress={onPress}
+      testID={testID}
       style={({ pressed }) => [
         styles.base,
         variant === 'primary' && { backgroundColor: pressed ? colors.primaryPressed : colors.primary },

@@ -1,5 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
+import { type HistoryFilters, normalizeFilters } from '@/domain/history';
+
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useServices } from '@/features/services';
 import { vehicleKeys } from '@/features/vehicles/useVehicles';
@@ -13,7 +15,9 @@ const SIGNED_URL_STALE = 50 * 60 * 1000; // URLs assinadas valem 60 min
 
 export const maintenanceKeys = {
   all: (userId: string) => ['maintenances', userId] as const,
-  list: (userId: string, vehicleId: string) => ['maintenances', userId, 'list', vehicleId] as const,
+  // Sem filtros = prefixo de todas as variações filtradas (invalidação única).
+  list: (userId: string, vehicleId: string, filters?: HistoryFilters) =>
+    filters ? (['maintenances', userId, 'list', vehicleId, normalizeFilters(filters)] as const) : (['maintenances', userId, 'list', vehicleId] as const),
   detail: (userId: string, id: string) => ['maintenances', userId, 'detail', id] as const,
   odometer: (userId: string, vehicleId: string) => ['maintenances', userId, 'odometer', vehicleId] as const,
   categories: (userId: string, vehicleTypeId: string) => ['maintenance-categories', userId, vehicleTypeId] as const,
@@ -47,13 +51,16 @@ export function useCreateCategory() {
   });
 }
 
-export function useMaintenances(vehicleId: string | undefined) {
+/** Histórico do veículo; com filtros, mantém a lista anterior na tela enquanto busca. */
+export function useMaintenances(vehicleId: string | undefined, filters: HistoryFilters = {}) {
   const services = useServices();
   const userId = useUserId();
   return useQuery({
-    queryKey: maintenanceKeys.list(userId, vehicleId ?? ''),
-    queryFn: () => services!.maintenances.listByVehicle(vehicleId!),
+    queryKey: maintenanceKeys.list(userId, vehicleId ?? '', filters),
+    queryFn: () => services!.maintenances.listByVehicle(vehicleId!, filters),
     enabled: !!services && !!vehicleId && userId !== 'anon',
+    // Só reaproveita a lista anterior do MESMO veículo (troca de filtro sem piscar).
+    placeholderData: (previous, previousQuery) => (previousQuery?.queryKey[3] === vehicleId ? previous : undefined),
   });
 }
 
@@ -97,6 +104,7 @@ function useInvalidateAfterWrite() {
     Promise.all([
       queryClient.invalidateQueries({ queryKey: maintenanceKeys.all(userId) }),
       queryClient.invalidateQueries({ queryKey: vehicleKeys.all(userId) }),
+      queryClient.invalidateQueries({ queryKey: ['odometer', userId] }), // leituras do hodômetro
     ]);
 }
 

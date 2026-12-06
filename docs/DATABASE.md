@@ -68,7 +68,7 @@ Garantias, em camadas:
 | Data futura | Rejeitada (fuso America/Sao_Paulo) |
 | `update_odometer` | Atualização manual (ou sugerida por OCR do hodômetro) com km **>** último |
 | `update_maintenance` | Novo km entre as vizinhas; nunca reduz `current_odometer`. No mesmo dia, valem como vizinhas as leituras registradas antes e depois desta (`created_at`; empate pelo km original). Ver "Edição no mesmo dia" |
-| `correct_odometer_reading` | Única via de redução: exige motivo (≥ 5 caracteres), respeita as vizinhas e grava em `odometer_corrections` |
+| `correct_odometer_reading` | Única via de redução: exige motivo (≥ 5 caracteres), respeita as vizinhas e grava em `odometer_corrections`. Usada pela tela Hodômetro (Etapa 6); a correção também atualiza o km da manutenção vinculada e recalcula `current_odometer` |
 | Excluir manutenção (`delete_maintenance`) | Itens, anexos e OCR saem em cascata; a leitura fica, com `maintenance_id = NULL`. O hodômetro não diminui. Devolve os caminhos dos anexos para o app apagar no Storage |
 | Excluir veículo | Cascata: manutenções, leituras, lembretes, anexos (registros). Os arquivos do Storage são apagados pelo app (Etapa 4/6) |
 

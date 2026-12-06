@@ -101,6 +101,13 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | Histórico simples (cronológico) nesta etapa; filtros, correção auditada na tela e visualização dos dados do OCR na Etapa 6 | Divisão do Prompt Mestre (19, Etapas 5 e 6) |
 | Servidor estático dos E2E resolve rotas dinâmicas (`/vehicles/123` → `vehicles/[id].html`) | Imita o Expo Hosting; abrir um link direto não dá mais 404 no teste |
 
+## Decisões técnicas da Etapa 6 (baixo risco, documentadas)
+
+- **Filtros no servidor** (tipo, data inicial e final, combinados) pelo PostgREST; ficam nos parâmetros da rota (`tipo`, `de`, `ate`), então sobrevivem a voltar do detalhe e a recarregar a página. Período invertido mostra erro e consulta só pelo tipo. A contagem mostra "N de M".
+- **Dados do OCR no detalhe**: só os campos revisados (emitente, data, total, marca, itens), nunca o texto bruto, com o aviso de que não são dados certificados.
+- **Correção do hodômetro** (D5) em tela própria "Hodômetro", com dica dos limites vizinhos, resumo de confirmação e lista de "Correções registradas". A regra continua no banco; a tela só antecipa a mensagem. `odometer_bounds` ordena leituras do mesmo dia por `(created_at, odometer_value)`.
+- **Testes**: pgTAP `007_history`, `tests/unit/history.test.ts`, `tests/integration/history.int.test.ts` e `npm run test:web-history`.
+
 ## Deploy de homologação (Expo Hosting Free)
 
 | Decisão | Motivo |

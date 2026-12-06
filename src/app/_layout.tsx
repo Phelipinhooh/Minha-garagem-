@@ -50,6 +50,7 @@ function RootNavigator() {
         <Stack.Screen name="vehicles/[id]/index" options={{ headerShown: true, title: 'Veículo' }} />
         <Stack.Screen name="vehicles/[id]/edit" options={{ headerShown: true, title: 'Editar veículo' }} />
         <Stack.Screen name="vehicles/[id]/maintenance/index" options={{ headerShown: true, title: 'Histórico' }} />
+        <Stack.Screen name="vehicles/[id]/odometer" options={{ headerShown: true, title: 'Hodômetro' }} />
         <Stack.Screen name="vehicles/[id]/maintenance/new" options={{ headerShown: true, title: 'Registrar manutenção' }} />
         <Stack.Screen name="maintenances/[id]/index" options={{ headerShown: true, title: 'Manutenção' }} />
         <Stack.Screen name="maintenances/[id]/edit" options={{ headerShown: true, title: 'Editar manutenção' }} />

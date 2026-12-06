@@ -2,6 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, Image, Platform, StyleSheet, Text, View } from 'react-native';
 
+import { OcrDataCard } from '@/components/maintenance/OcrDataCard';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -23,7 +24,7 @@ import { errorMessage } from '@/services/errors';
 import type { Maintenance } from '@/services/maintenance/maintenanceService';
 import { colors, radius, spacing, typography } from '@/theme';
 
-/** Detalhe da manutenção: dados, itens, nota fiscal, edição e exclusão. */
+/** Detalhe da manutenção (seção 11.3): dados, itens, nota fiscal, dados do OCR, edição e exclusão. */
 export default function MaintenanceDetailScreen() {
   const { id, saved, invoiceFailed } = useLocalSearchParams<{ id: string; saved?: string; invoiceFailed?: string }>();
   const maintenance = useMaintenance(id);
@@ -164,6 +165,8 @@ function MaintenanceDetail({ maintenance: m, saved, invoiceFailed }: { maintenan
         ) : null}
         <Text style={styles.hint}>A foto fica guardada de forma privada: só você consegue abrir.</Text>
       </Card>
+
+      {m.ocr ? <OcrDataCard ocr={m.ocr} /> : null}
 
       <Button label="Editar manutenção" onPress={() => router.push({ pathname: '/maintenances/[id]/edit', params: { id: m.id } })} />
       <Button

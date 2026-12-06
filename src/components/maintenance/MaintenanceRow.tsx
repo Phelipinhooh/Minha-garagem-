@@ -7,7 +7,7 @@ import { formatKm } from '@/domain/vehicle';
 import type { MaintenanceSummary } from '@/services/maintenance/maintenanceService';
 import { colors, radius, spacing, touchTarget, typography } from '@/theme';
 
-/** Linha do histórico: tipo, peça/serviço, data, km e valor. */
+/** Linha do histórico (seção 11.1): peça/serviço, tipo, data, km, valor, oficina e nota anexada. */
 export function MaintenanceRow({ maintenance: m, onPress }: { maintenance: MaintenanceSummary; onPress(): void }) {
   const amount = formatBRL(m.amount);
   return (
@@ -31,6 +31,7 @@ export function MaintenanceRow({ maintenance: m, onPress }: { maintenance: Maint
         <Text style={styles.meta}>
           {formatIsoDateBR(m.maintenanceDate)} · {formatKm(m.odometer)}
           {amount ? ` · ${amount}` : ''}
+          {m.workshopName ? ` · ${m.workshopName}` : ''}
           {m.hasInvoice ? ' · nota anexada' : ''}
           {m.isRetroactive ? ' · anterior ao cadastro' : ''}
         </Text>

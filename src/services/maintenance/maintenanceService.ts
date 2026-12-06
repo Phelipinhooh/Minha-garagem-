@@ -6,7 +6,9 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import { type HistoryFilters, normalizeFilters } from '@/domain/history';
 import type { WarrantyType } from '@/domain/maintenance';
+import { parseStoredOcr, type StoredOcr, type StoredOcrRow } from '@/domain/ocr/storedOcr';
 import type { MaintenanceInput } from '@/schemas/maintenance';
 import { AppError, throwIfError } from '@/services/errors';
 import { MAINTENANCE_ATTACHMENTS_BUCKET } from '@/services/vehicles/vehicleService';
@@ -59,6 +61,8 @@ export interface Maintenance extends MaintenanceSummary {
   createdAt: string;
   items: MaintenanceItem[];
   invoice: MaintenanceAttachment | null;
+  /** Dados lidos da nota no aparelho e revisados pelo usuário (sem texto bruto). */
+  ocr: StoredOcr | null;
 }
 
 export interface OdometerContext {
@@ -76,7 +80,7 @@ export interface CreateMaintenanceResult {
 const SUMMARY =
   'id, vehicle_id, maintenance_category_id, custom_type, item_name, maintenance_date, odometer, amount, workshop_name, is_retroactive, maintenance_categories(name, is_system), maintenance_attachments(document_type)';
 const DETAIL =
-  'id, vehicle_id, maintenance_category_id, custom_type, item_name, item_brand, item_model, maintenance_date, odometer, amount, workshop_name, warranty_type, warranty_days, warranty_months, warranty_odometer, warranty_expiration_date, notes, ocr_processed, ocr_reviewed, is_retroactive, created_at, maintenance_categories(name, is_system), maintenance_items(id, item_name, item_brand, quantity, total_amount, created_at), maintenance_attachments(id, file_path, file_size, document_type)';
+  'id, vehicle_id, maintenance_category_id, custom_type, item_name, item_brand, item_model, maintenance_date, odometer, amount, workshop_name, warranty_type, warranty_days, warranty_months, warranty_odometer, warranty_expiration_date, notes, ocr_processed, ocr_reviewed, is_retroactive, created_at, maintenance_categories(name, is_system), maintenance_items(id, item_name, item_brand, quantity, total_amount, created_at), maintenance_attachments(id, file_path, file_size, document_type), maintenance_ocr_results(provider, extracted_data, reviewed_by_user, processed_at)';
 
 interface SummaryRow {
   id: string;
@@ -109,6 +113,7 @@ interface DetailRow extends Omit<SummaryRow, 'maintenance_attachments'> {
     | { id: string; item_name: string; item_brand: string | null; quantity: number | null; total_amount: number | null; created_at: string }[]
     | null;
   maintenance_attachments: { id: string; file_path: string; file_size: number; document_type: string }[] | null;
+  maintenance_ocr_results: StoredOcrRow[] | null;
 }
 
 const num = (v: number | string | null): number | null => (v === null ? null : Number(v));
@@ -158,6 +163,9 @@ function toMaintenance(r: DetailRow): Maintenance {
     invoice: invoice
       ? { id: invoice.id, filePath: invoice.file_path, fileSize: invoice.file_size, documentType: 'invoice' }
       : null,
+    ocr: parseStoredOcr(
+      [...(r.maintenance_ocr_results ?? [])].sort((a, b) => b.processed_at.localeCompare(a.processed_at))[0],
+    ),
   };
 }
 
@@ -190,12 +198,18 @@ const itemsJson = (input: MaintenanceInput): Json =>
 
 export function createMaintenanceService(client: Client) {
   return {
-    /** Histórico do veículo: mais recente primeiro (no mesmo dia, maior km primeiro). */
-    async listByVehicle(vehicleId: string): Promise<MaintenanceSummary[]> {
-      const { data, error } = await client
-        .from('maintenance_records')
-        .select(SUMMARY)
-        .eq('vehicle_id', vehicleId)
+    /**
+     * Histórico do veículo: mais recente primeiro (no mesmo dia, maior km
+     * primeiro). Filtros (seção 11.2) aplicados no banco, todos combináveis:
+     * tipo e período (datas inclusivas).
+     */
+    async listByVehicle(vehicleId: string, filters: HistoryFilters = {}): Promise<MaintenanceSummary[]> {
+      const f = normalizeFilters(filters);
+      let query = client.from('maintenance_records').select(SUMMARY).eq('vehicle_id', vehicleId);
+      if (f.categoryId) query = query.eq('maintenance_category_id', f.categoryId);
+      if (f.from) query = query.gte('maintenance_date', f.from);
+      if (f.to) query = query.lte('maintenance_date', f.to);
+      const { data, error } = await query
         .order('maintenance_date', { ascending: false })
         .order('odometer', { ascending: false });
       throwIfError(error);

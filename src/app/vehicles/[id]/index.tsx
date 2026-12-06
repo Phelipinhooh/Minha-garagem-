@@ -96,6 +96,11 @@ function VehicleDetail({ vehicle, photoFailed }: { vehicle: Vehicle; photoFailed
           {formatKm(vehicle.currentOdometer)}
         </Text>
         <Button label="Atualizar quilometragem" variant="secondary" onPress={() => setOdometerOpen(true)} />
+        <Button
+          label="Histórico do hodômetro e correções"
+          variant="ghost"
+          onPress={() => router.push({ pathname: '/vehicles/[id]/odometer', params: { id: vehicle.id } })}
+        />
       </Card>
 
       <Button
@@ -203,7 +208,7 @@ function OdometerDialog({ vehicle, visible, onClose }: { vehicle: Vehicle; visib
           {update.isError ? <Notice tone="danger" message={errorMessage(update.error)} /> : null}
           <Button label="Salvar quilometragem" onPress={() => void submit()} loading={update.isPending} />
           <Button label="Cancelar" variant="ghost" onPress={close} disabled={update.isPending} />
-          <Text style={styles.hint}>Digitou errado antes? A correção de registros antigos, com motivo, chega junto com os filtros do histórico.</Text>
+          <Text style={styles.hint}>Digitou errado antes? Use “Histórico do hodômetro e correções”: a correção pede um motivo e fica registrada.</Text>
         </Pressable>
       </Pressable>
     </Modal>
