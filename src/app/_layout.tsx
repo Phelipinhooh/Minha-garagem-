@@ -3,6 +3,7 @@ import { SplashScreen, Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 
+import { AppSafeAreaProvider } from '@/components/ui/AppSafeAreaProvider';
 import { isProduction } from '@/config/env';
 import { AuthProvider, useAuth, useIsAuthenticated } from '@/features/auth/AuthProvider';
 import { useConsentGate } from '@/features/consents/useConsents';
@@ -33,7 +34,16 @@ function RootNavigator() {
   if (loading) return null; // splash nativo continua visível
 
   return (
-    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+        // Cabeçalho escuro como o das abas: no app da Tela de Início do iPhone a
+        // barra de status (black-translucent) tem texto branco sobre o cabeçalho.
+        headerStyle: { backgroundColor: colors.brandBackground },
+        headerTintColor: colors.textOnBrand,
+      }}
+    >
       <Stack.Protected guard={canUseApp}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="vehicles/new" options={{ headerShown: true, title: 'Adicionar veículo' }} />
@@ -68,11 +78,13 @@ export default function RootLayout() {
     () => new QueryClient({ defaultOptions: { queries: { retry: 2, staleTime: 30_000 } } }),
   );
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <StatusBar style="auto" />
-        <RootNavigator />
-      </AuthProvider>
-    </QueryClientProvider>
+    <AppSafeAreaProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <StatusBar style="auto" />
+          <RootNavigator />
+        </AuthProvider>
+      </QueryClientProvider>
+    </AppSafeAreaProvider>
   );
 }

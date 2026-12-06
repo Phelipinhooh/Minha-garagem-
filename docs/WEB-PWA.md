@@ -86,6 +86,25 @@ Roda os mesmos testes de fumaça do build local, agora contra a URL pública:
 2. Tocar em **Compartilhar** → **Adicionar à Tela de Início**.
 3. Abrir pelo ícone "Garagem": o app abre em tela cheia, sem a barra do navegador.
 
+## iPhone: tela cheia, áreas seguras e seletor de fotos
+
+Bugs encontrados no teste do proprietário (Safari e app da Tela de Início) e as regras que ficaram:
+
+- **Áreas seguras.** Na web, o Expo Router fornece áreas seguras sempre zeradas, para não atrapalhar a hidratação. Com `viewport-fit=cover` e a barra `black-translucent`, o cabeçalho ficava sob a barra de status e as abas sob o indicador inferior. Correções:
+  - `AppSafeAreaProvider` (`src/components/ui/AppSafeAreaProvider.web.tsx`) mede `env(safe-area-inset-*)` de verdade;
+  - o `Screen` só aplica a borda de cima quando não há cabeçalho e a de baixo quando está fora das abas (`useScreenEdges`), para não somar a área duas vezes;
+  - as telas de pilha usam o mesmo cabeçalho escuro das abas, porque o texto da barra de status é branco.
+- **Raiz:** `body` e `#root` com `100dvh` e `width: 100%`, sem aumento automático de fonte (`text-size-adjust`) e sem "elástico" (`overscroll-behavior`). Fica em `src/app/+html.tsx`.
+- **Abas:** ícone de 22 px e rótulo 12/14 px. Na barra de 48 px, o rótulo de 13 px era cortado.
+- **Seletor de fotos.** O `expo-image-picker` web cria um `<input type=file>` com `display:none` e o aciona com um clique sintético, que o Safari do iOS ignora: nada abria. Agora todas as telas usam `pickImage` (`src/services/image/pickImage.web.ts`):
+  - um único `<input>` invisível no documento;
+  - aberto com `input.click()` no próprio toque;
+  - `value` limpo antes de abrir, então a mesma foto pode ser escolhida de novo;
+  - galeria sem `capture`, câmera com `capture="environment"`.
+  
+  **Regra:** chame `pickImage`/`pickCompressedImage` direto no `onPress`, antes de qualquer `await`. A tela só fica "ocupada" depois que há foto escolhida (`onChosen`); assim, fechar o seletor sem escolher, mesmo que o iOS não avise, não deixa botões presos.
+- **Teste:** `npm run test:web-iphone` usa o perfil iPhone 13 nos modos Safari e tela cheia (áreas de 47/34 px + `display-mode: standalone`). Também roda contra o site publicado: `IPHONE_BASE_URL=https://minha-garagem.expo.app node tests/e2e/web-iphone.mjs`.
+
 ## Limitações na web e no iPhone
 
 - **Notificações**: não são enviadas no PWA do iPhone nesta fase. Os lembretes ficam sempre visíveis dentro do app, e a tela de Lembretes avisa o usuário web.

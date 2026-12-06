@@ -71,9 +71,8 @@ function MaintenanceDetail({ maintenance: m, saved, invoiceFailed }: { maintenan
 
   async function attach() {
     setInvoiceError(null);
-    setPicking(true);
     try {
-      const image = await pickCompressedImage(Platform.OS === 'web' ? 'library' : 'camera');
+      const image = await pickCompressedImage(Platform.OS === 'web' ? 'library' : 'camera', () => setPicking(true));
       if (image) await replaceInvoice.mutateAsync(image.bytes);
     } catch (error) {
       setInvoiceError(errorMessage(error));

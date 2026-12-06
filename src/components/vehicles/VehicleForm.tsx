@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as ImagePicker from 'expo-image-picker';
 import { useMemo, useState } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { Platform, StyleSheet, Text, View } from 'react-native';
@@ -15,6 +14,7 @@ import { OTHER_TYPE_CODE, usageLabels, type UsageType } from '@/domain/vehicle';
 import { useCatalogBrands, useCatalogModels, useCatalogTypes } from '@/features/vehicles/useVehicles';
 import { buildVehicleSchema, toVehicleInput, type VehicleFormOutput, type VehicleFormValues } from '@/schemas/vehicle';
 import { errorMessage } from '@/services/errors';
+import { pickImage } from '@/services/image/pickImage';
 import { prepareImageForUpload } from '@/services/image/prepareImageForUpload';
 import type { ImageBytes } from '@/services/image/readImageBytes';
 import type { VehicleInput } from '@/services/vehicles/vehicleService';
@@ -98,16 +98,8 @@ export function VehicleForm({
   async function pickPhoto(source: 'camera' | 'library') {
     setPhotoError(null);
     try {
-      if (source === 'camera') {
-        const permission = await ImagePicker.requestCameraPermissionsAsync();
-        if (!permission.granted) {
-          setPhotoError('Sem permissão para usar a câmera. Você pode escolher uma foto da galeria.');
-          return;
-        }
-      }
-      const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
-      const picked = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-      const asset = picked.canceled ? undefined : picked.assets[0];
+      // Direto do toque: o Safari do iPhone só abre o seletor assim.
+      const asset = await pickImage(source);
       if (!asset) return;
       setPhotoBusy(true);
       const prepared = await prepareImageForUpload(asset.uri, asset.width, asset.height, {

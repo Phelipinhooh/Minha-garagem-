@@ -1,33 +1,31 @@
-import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { imageLimits } from '@/config/app';
 import { parseInvoice, type InvoiceDraft } from '@/domain/ocr/parseInvoice';
-import { AppError, errorMessage } from '@/services/errors';
+import { errorMessage } from '@/services/errors';
+import { type ImageSource, pickImage } from '@/services/image/pickImage';
 import { prepareImageForUpload } from '@/services/image/prepareImageForUpload';
 import type { ImageBytes } from '@/services/image/readImageBytes';
 import { ocrProvider } from '@/services/ocr/provider';
 import type { OcrProgress, OcrProviderId } from '@/services/ocr/types';
 
-export type ImageSource = 'camera' | 'library';
+export type { ImageSource } from '@/services/image/pickImage';
 
 export interface PickedImage {
   uri: string;
   bytes: ImageBytes;
 }
 
-/** Abre a câmera ou a galeria e comprime a foto no aparelho (≤ 1600 px, ≤ 300 KB). */
-export async function pickCompressedImage(source: ImageSource): Promise<PickedImage | null> {
-  if (source === 'camera') {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      throw new AppError('Sem permissão para usar a câmera. Você pode escolher uma foto da galeria.', 'camera_denied');
-    }
-  }
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
-  const picked = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
-  const asset = picked.canceled ? undefined : picked.assets[0];
+/**
+ * Abre a câmera ou a galeria e comprime a foto no aparelho (≤ 1600 px, ≤ 300 KB).
+ * Chame direto do toque (o Safari do iPhone só abre o seletor assim). `onChosen`
+ * avisa quando há uma foto escolhida: só a partir daí a tela deve ficar
+ * "ocupada" (se o usuário fechar o seletor, nada fica preso).
+ */
+export async function pickCompressedImage(source: ImageSource, onChosen?: () => void): Promise<PickedImage | null> {
+  const asset = await pickImage(source);
   if (!asset) return null;
+  onChosen?.();
   const prepared = await prepareImageForUpload(asset.uri, asset.width, asset.height, {
     maxSidePx: imageLimits.maxSidePx,
     maxBytes: imageLimits.maxBytes,
@@ -88,12 +86,8 @@ export function useInvoiceOcr(onRead: (draft: InvoiceDraft) => void) {
     async (source: ImageSource) => {
       setState((s) => ({ ...s, error: null }));
       try {
-        setState((s) => ({ ...s, status: 'preparing' }));
-        const image = await pickCompressedImage(source);
-        if (!image) {
-          setState((s) => ({ ...s, status: s.image ? (s.draft ? 'done' : 'failed') : 'idle' }));
-          return;
-        }
+        const image = await pickCompressedImage(source, () => setState((s) => ({ ...s, status: 'preparing', error: null })));
+        if (!image) return;
         setState({ ...initial, image, status: 'reading' });
         await read(image);
       } catch (error) {

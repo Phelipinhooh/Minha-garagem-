@@ -1,5 +1,4 @@
 import { Asset } from 'expo-asset';
-import * as ImagePicker from 'expo-image-picker';
 import { useEffect, useState } from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 
@@ -8,6 +7,7 @@ import { Notice } from '@/components/ui/Notice';
 import { Screen } from '@/components/ui/Screen';
 import { ocrLimits } from '@/config/app';
 import { countSuggestedFields, parseInvoice, type InvoiceDraft } from '@/domain/ocr/parseInvoice';
+import { pickImage } from '@/services/image/pickImage';
 import { prepareImageForOcr } from '@/services/image/prepareImage';
 import { ocrProvider } from '@/services/ocr/provider';
 import type { OcrProgress } from '@/services/ocr/types';
@@ -63,14 +63,15 @@ export default function OcrSpikeScreen() {
     }
   }
 
+  // Direto do toque (o Safari do iPhone só abre o seletor assim); nada fica
+  // "ocupado" enquanto o seletor está aberto.
   async function pick(source: 'camera' | 'library') {
-    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 };
-    const picked =
-      source === 'camera'
-        ? await ImagePicker.launchCameraAsync(options)
-        : await ImagePicker.launchImageLibraryAsync(options);
-    const asset = picked.canceled ? undefined : picked.assets[0];
-    if (asset) await run(asset.uri, asset.width, asset.height);
+    try {
+      const asset = await pickImage(source);
+      if (asset) await run(asset.uri, asset.width, asset.height);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível abrir a foto.');
+    }
   }
 
   async function runSynthetic() {

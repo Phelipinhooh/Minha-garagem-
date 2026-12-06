@@ -111,6 +111,16 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | `EXPO_TOKEN` só como *network secret* do ambiente; liberados apenas os hosts exatos `eas.expo.app` e `minha-garagem.expo.app` | Nenhum segredo no repositório; a menor abertura de rede necessária |
 | `tests/e2e/web-smoke.mjs` aceita `SMOKE_BASE_URL` e falha com qualquer requisição fora do site | A mesma verificação vale para o build local e para o deploy público; prova que o OCR não sai do aparelho |
 
+## Correção de layout e seletor de fotos no iPhone (após o teste do proprietário)
+
+| Decisão | Motivo |
+|---|---|
+| Provedor real de áreas seguras na web (`AppSafeAreaProvider`), por cima do provedor zerado do Expo Router | O Expo Router zera as áreas na web; no app da Tela de Início, o cabeçalho e as abas ficavam sob a barra de status e o indicador inferior. O valor real entra depois da hidratação, então o HTML estático não muda |
+| `Screen` aplica só as bordas não cobertas por cabeçalho ou abas | Com as áreas reais, o `SafeAreaView` web somaria a área de novo e comprimiria a tela |
+| Seletor de fotos próprio na web (`pickImage.web.ts`), sem o `expo-image-picker` | O clique sintético do expo-image-picker é ignorado pelo Safari do iOS; o `value` precisa ser limpo para repetir a mesma foto |
+| Estado "ocupado" só depois da escolha da foto | Fechar o seletor sem escolher (o iOS pode não avisar) deixava botões desativados e a tela "travada" |
+| Cabeçalho escuro também nas telas de pilha | A barra de status `black-translucent` tem texto branco; sobre um cabeçalho branco, o relógio sumia |
+
 ## Pendente de confirmação do proprietário
 
 - **Identificador do app** (Android `applicationId` / iOS `bundleIdentifier`): `br.com.balcaodamoto.minhagaragem`, baseado no domínio do proprietário.

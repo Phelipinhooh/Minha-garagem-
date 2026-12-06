@@ -29,6 +29,14 @@ const CONTENT_SECURITY_POLICY = [
   "form-action 'self'",
 ].join('; ');
 
+const ROOT_CSS = [
+  `html, body { background-color: ${BRAND_BACKGROUND}; }`,
+  'html, body, #root { width: 100%; margin: 0; padding: 0; }',
+  'html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }',
+  'body { overscroll-behavior: none; }',
+  '@supports (height: 100dvh) { body, #root { height: 100dvh; } }',
+].join('\n');
+
 export default function Root({ children }: { children: ReactNode }) {
   const { bodyAttributes, bodyNodes, htmlAttributes, headNodes } = useServerDocumentContext();
   const isProductionBuild = process.env.NODE_ENV === 'production';
@@ -60,8 +68,11 @@ export default function Root({ children }: { children: ReactNode }) {
 
         <ScrollViewStyleReset />
         <style
-          // Fundo da marca atrás do conteúdo (áreas seguras do iPhone em tela cheia).
-          dangerouslySetInnerHTML={{ __html: `html, body { background-color: ${BRAND_BACKGROUND}; }` }}
+          // Depois do reset do Expo: raiz em largura total e altura da janela visível
+          // (100dvh acompanha as barras do Safari e a tela cheia do app da Tela de
+          // Início); fundo da marca atrás das áreas seguras; sem aumento automático de
+          // fonte nem "elástico" da página no iOS.
+          dangerouslySetInnerHTML={{ __html: ROOT_CSS }}
         />
         {headNodes}
       </head>

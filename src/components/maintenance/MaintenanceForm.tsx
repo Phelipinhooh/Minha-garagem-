@@ -119,10 +119,9 @@ export function MaintenanceForm({
   const [odoState, setOdoState] = useState<{ busy: boolean; message: string | null; value: string | null }>({ busy: false, message: null, value: null });
 
   async function readOdometerPhoto(source: 'camera' | 'library') {
-    setOdoState({ busy: true, message: null, value: null });
     try {
-      const image = await pickCompressedImage(source);
-      if (!image) return setOdoState({ busy: false, message: null, value: null });
+      const image = await pickCompressedImage(source, () => setOdoState({ busy: true, message: null, value: null }));
+      if (!image) return;
       const text = (await ocrProvider.recognize(image.uri)).text;
       const km = parseOdometer(text, odometerContext?.lastOdometer);
       if (km === undefined) {
