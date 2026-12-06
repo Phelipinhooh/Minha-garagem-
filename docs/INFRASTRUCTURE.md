@@ -1,0 +1,56 @@
+# Infraestrutura gratuita
+
+**Política desta fase:** somente planos gratuitos, sem cartão e sem billing. Migrar para um plano pago só depois de validar o MVP **e** com aprovação do proprietário.
+
+> Os limites abaixo são os aprovados no planejamento. **Planos gratuitos mudam:** confira os valores vigentes no painel de cada serviço antes de usar. Esta sessão não conseguiu acessar os sites dos fornecedores para confirmá-los. Atualize este documento a cada conferência.
+
+## Serviços
+
+| Serviço | Uso | Plano | Situação |
+|---|---|---|---|
+| Supabase | Banco, Auth, Storage, Edge Function `delete-account` | Free | Pendente (P3): criar o projeto de homologação até a Etapa 2/3. Desenvolvimento e testes usam o Supabase local (Docker) |
+| Expo (EAS Build) | APK Android interno (Dev Build e preview) | Free (cota mensal de builds) | Pendente (P2): conta gratuita do proprietário |
+| Expo Hosting | URL pública da web/PWA para testes | Free (sem domínio próprio) | Pendente (P2): `EXPO_TOKEN` como segredo |
+| Cloudflare Pages | `garagem.balcaodamoto.com.br` | Free | Depois. Sem DNS por ora |
+| Resend | SMTP do Supabase Auth (OTP) | Free | Depois, com o app pronto e aviso prévio (exige DNS) |
+| GitHub Actions | Ping semanal anti-pausa do Supabase (D8) | Free | Etapa 2. URL e chave anon nos *secrets* do GitHub |
+| Google ML Kit / Tesseract.js | OCR no aparelho | Gratuito, local | Sem cota, sem nuvem |
+
+## Limites a monitorar (Supabase Free)
+
+| Recurso | Limite | Alerta interno (70%) | Como medir |
+|---|---|---|---|
+| Banco | 500 MB | 350 MB | `pg_database_size()` via `npm run usage:check` (Etapa 2) |
+| Arquivos (Storage) | 1 GB | 700 MB | Soma do tamanho em `storage.objects` (mesmo script) |
+| Tráfego (egress) | 5 GB/mês | 3,5 GB | Painel de uso do Supabase (checagem manual semanal) |
+| Usuários ativos (Auth) | 50 mil/mês | — | Painel |
+| Edge Functions | Cota mensal de invocações | — | Painel |
+
+Medidas para economizar:
+- fotos comprimidas no aparelho: ≤ 1600 px e ≤ ~300 KB; foto de veículo ≤ 1024 px e ~150 KB;
+- 1 foto de nota por manutenção;
+- foto do hodômetro opcional, não guardada por padrão;
+- imagens carregadas só no detalhe, com cache.
+
+## Outros limites
+
+- **Expo Hosting Free**: cotas de requisições e banda do plano gratuito. Conferir no painel da Expo.
+  - O build web tem ~30 MB no total, mas cada visitante baixa só o necessário. O OCR soma ~5,4 MB no primeiro uso, depois fica em cache (ver [OCR.md](OCR.md)).
+- **EAS Build Free**: cota mensal de builds e fila de espera. Alternativa sem custo: build local com Android Studio.
+- **Cloudflare Pages Free**: limite mensal de builds.
+- **Resend Free**: cota diária e mensal de e-mails, com um único domínio.
+
+## Riscos
+
+- **Pausa por inatividade**: o projeto Supabase Free pausa após **1 semana sem uso**. A retomada é manual pelo painel. Mitigação: ping semanal (D8) a partir da Etapa 2.
+- **Backups**: o plano Free não oferece backup diário para baixar. Estratégia: `supabase db dump` manual antes de marcos, guardado **fora** do repositório. Até a validação, só dados sintéticos.
+- **Mudança de limites**: planos gratuitos podem mudar sem aviso. Conferir mensalmente.
+
+## Plano de migração (futuro, só com aprovação)
+
+- **Banco**: `pg_dump` / `pg_restore` para o Supabase Pro ou outro PostgreSQL, preservando os UUIDs.
+- **Arquivos**: cópia dos buckets, mantendo os caminhos `{user_id}/...`.
+- **Auth**: exportação de usuários do Supabase.
+- **OCR**: continua no aparelho (sem custo).
+- **Notificações**: locais. Push remoto (Expo Push/FCM) só se for necessário.
+- **Lock-in**: as regras de negócio ficam em `src/domain` e em SQL padrão, sem amarração ao fornecedor.

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="160 180 704 620" width="704" height="620">
+  <!--
+    Casa/garagem do logotipo provisório "Minha Garagem", redesenhada em vetor
+    a partir das medidas do arquivo assets/brand/logo-source.png (1024x1024).
+    Usada para gerar ícones pequenos, adaptativos e maskable (sem o texto).
+  -->
+  <defs>
+    <linearGradient id="brand" x1="175" y1="195" x2="849" y2="785" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F66837"/>
+      <stop offset="1" stop-color="#EC4899"/>
+    </linearGradient>
+  </defs>
+  <path d="M505 197 a10 10 0 0 1 14 0 L843 474 a12 12 0 0 1 6 10 V773 a12 12 0 0 1 -12 12 H187 a12 12 0 0 1 -12 -12 V484 a12 12 0 0 1 6 -10 Z" fill="url(#brand)"/>
+  <rect x="320" y="520" width="384" height="250" rx="16" fill="#0F172A"/>
+  <g fill="#E7E8EA">
+    <rect x="320" y="545" width="384" height="26"/>
+    <rect x="320" y="605" width="384" height="26"/>
+    <rect x="320" y="665" width="384" height="26"/>
+    <rect x="320" y="725" width="384" height="26"/>
+  </g>
+</svg>

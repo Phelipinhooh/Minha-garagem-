@@ -1,0 +1,23 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'br.com.balcaodamoto.minhagaragem'
+version = '0.1.0'
+
+android {
+  namespace "expo.modules.mlkitocr"
+  defaultConfig {
+    versionCode 1
+    versionName "0.1.0"
+  }
+}
+
+dependencies {
+  // ML Kit Text Recognition v2, script latino, modelo NÃO embutido: o Google
+  // Play Services baixa e mantém o modelo (APK menor). Gratuito e no aparelho.
+  // Versão a confirmar no primeiro build EAS (Maven do Google inacessível na sessão de criação).
+  implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
+  implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-play-services:1.8.1'
+}

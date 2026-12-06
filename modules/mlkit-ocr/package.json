@@ -1,0 +1,7 @@
+{
+  "name": "mlkit-ocr",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Módulo Expo local: OCR no aparelho com Google ML Kit (script latino, modelo via Google Play Services).",
+  "main": "src/index.ts"
+}
