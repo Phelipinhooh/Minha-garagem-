@@ -49,7 +49,8 @@ export function createConsentService(client: Client) {
       const { data, error } = await client
         .from('user_consents')
         .select('id, consent_type, document_version, accepted, accepted_at, revoked_at, created_at')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: false })
+        .order('seq', { ascending: false });
       throwIfError(error);
       return (data ?? []) as ConsentRecord[];
     },

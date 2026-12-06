@@ -36,6 +36,9 @@ function RootNavigator() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <Stack.Protected guard={canUseApp}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="vehicles/new" options={{ headerShown: true, title: 'Adicionar veículo' }} />
+        <Stack.Screen name="vehicles/[id]/index" options={{ headerShown: true, title: 'Veículo' }} />
+        <Stack.Screen name="vehicles/[id]/edit" options={{ headerShown: true, title: 'Editar veículo' }} />
         <Stack.Screen name="profile/change-password" options={{ headerShown: true, title: 'Alterar senha' }} />
         <Stack.Screen name="profile/consents" options={{ headerShown: true, title: 'Consentimentos' }} />
         <Stack.Screen name="profile/privacy" options={{ headerShown: true, title: 'Meus dados e privacidade' }} />

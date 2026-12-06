@@ -23,8 +23,8 @@ Para apontar o app para o Supabase local, use no `.env` (nunca versionado) a URL
 | `vehicle_types`, `vehicle_brands`, `vehicle_models` | Catálogo do sistema (seed v1) | Nenhuma (só leitura, inclusive anônima) |
 | `maintenance_categories` | 15 comuns + específicas por tipo; personalizadas do usuário | Cria, edita e exclui só as próprias |
 | `profiles` | Nome, e-mail e preferência de notificação (criado por gatilho no cadastro do Auth) | Só `full_name` e `notifications_enabled` |
-| `user_consents` | Termos, privacidade e marketing, versionados. Os aceites do cadastro são gravados pelo gatilho `handle_new_user` (ver [LGPD.md](LGPD.md)) | Só inserção (revogar = novo registro) |
-| `vehicles` | Garagem | Criação só por `create_vehicle`; edição sem `current_odometer` |
+| `user_consents` | Termos, privacidade e marketing, versionados. O estado atual (`current_user_consents`) desempata pela ordem de inserção (`seq`). Os aceites do cadastro são gravados pelo gatilho `handle_new_user` (ver [LGPD.md](LGPD.md)) | Só inserção (revogar = novo registro) |
+| `vehicles` | Garagem. `photo_path` só pode apontar para `{user_id}/{id}/*.jpg` (pasta do próprio veículo) | Criação só por `create_vehicle`; edição sem `current_odometer`; exclusão por `delete_vehicle` |
 | `odometer_readings` | Histórico completo do hodômetro | Nenhuma (só RPCs) |
 | `odometer_corrections` | Auditoria de correções (D5) | Nenhuma (só `correct_odometer_reading`) |
 | `maintenance_records` | Manutenções | Criação só por `create_maintenance`; data/km só por `update_maintenance`; demais campos editáveis; exclusão permitida |
@@ -78,6 +78,12 @@ Garantias, em camadas:
 
 Mensagem padrão: "Quilometragem inválida. Informe um valor maior que o último hodômetro registrado para este veículo: 25.000 km."
 
+## Exclusão de veículo (`delete_vehicle`)
+
+- Valida a posse com bloqueio (`lock_user_vehicle`) e exclui o veículo; manutenções, leituras, correções, itens, anexos, resultados de OCR e lembretes saem em cascata.
+- Devolve `{ vehicle_photos: [...], maintenance_attachments: [...] }`: os caminhos dos arquivos, que o app apaga no Storage (o Supabase não permite apagar `storage.objects` por SQL).
+- Se a limpeza do Storage falhar, a exclusão não é desfeita; os arquivos restantes ficam para o script de órfãos (Etapa 8).
+
 ## Seed (catálogo)
 
 - **Fontes versionadas:**
@@ -92,8 +98,8 @@ Mensagem padrão: "Quilometragem inválida. Informe um valor maior que o último
 
 | Suíte | Onde | O que cobre |
 |---|---|---|
-| pgTAP (130 asserções) | `supabase/tests/*.test.sql` | RLS cruzada entre usuários; escritas proibidas; anônimo; km igual/menor/maior; data intermediária; retroativas; data futura; idempotência; edição; correção auditada; exclusão; gatilho; placas; catálogo; anexos; OCR; lembretes; consentimentos |
-| Integração (Jest, Node) | `tests/integration/` | Pela API real: cadastro no Auth + perfil; RLS; mensagem e `hint` de erro; **concorrência** (10 manutenções simultâneas com o mesmo km → 1 gravada); idempotência em paralelo; Storage privado (pasta alheia, URL pública, URL assinada, 400 KB, MIME); estatísticas só para `service_role`. Etapa 3 (`auth.int.test.ts`): cadastro com consentimentos, recusa sem aceite, e-mail duplicado, senha errada, OTP de cadastro, recuperação com o código lido no mailpit, troca de senha, perfil, revogação de marketing, portão de consentimento, exportação sem dados alheios |
+| pgTAP (146 asserções) | `supabase/tests/*.test.sql` | RLS cruzada entre usuários; escritas proibidas; anônimo; km igual/menor/maior; data intermediária; retroativas; data futura; idempotência; edição; correção auditada; exclusão; gatilho; placas; catálogo; anexos; OCR; lembretes; consentimentos |
+| Integração (Jest, Node) | `tests/integration/` | Pela API real: cadastro no Auth + perfil; RLS; mensagem e `hint` de erro; **concorrência** (10 manutenções simultâneas com o mesmo km → 1 gravada); idempotência em paralelo; Storage privado (pasta alheia, URL pública, URL assinada, 400 KB, MIME); estatísticas só para `service_role`. Etapa 3 (`auth.int.test.ts`): cadastro com consentimentos, recusa sem aceite, e-mail duplicado, senha errada, OTP de cadastro, recuperação com o código lido no mailpit, troca de senha, perfil, revogação de marketing, portão de consentimento, exportação sem dados alheios. Etapa 4 (`garage.int.test.ts`): catálogo; cadastro pelo catálogo e manual sem alterar o catálogo; idempotência; placa duplicada × outro usuário; edição sem mexer no hodômetro; km igual/menor recusado; foto privada (URL assinada, troca apagando a anterior, sem órfão quando o veículo é alheio); exclusão com limpeza do Storage |
 | Seed | `scripts/db-test.mjs` | 2 reaplicações sem duplicar e sem tocar dados de usuário |
 
 Os dados de teste são sintéticos: e-mails `@example.test`, placas fictícias com prefixo `ZZ` (ver [PLATES.md](PLATES.md)) e notas fictícias.

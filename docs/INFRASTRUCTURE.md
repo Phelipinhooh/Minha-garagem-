@@ -46,6 +46,12 @@ Medidas para economizar:
 - **Cloudflare Pages Free**: limite mensal de builds.
 - **Resend Free**: cota diária e mensal de e-mails, com um único domínio.
 
+## Fotos de veículos (Storage)
+
+- Comprimidas no aparelho: lado maior até 1024 px e no máximo 150 KB (o bucket aceita até 400 KB). Com 1 GB de arquivos, cabem cerca de 7 mil fotos de veículo antes de contar as notas fiscais.
+- Ao trocar a foto, a anterior é apagada; ao excluir o veículo, as fotos e notas também. Sobras de falhas de rede ficam para o script de órfãos (Etapa 8).
+- Leitura só por URL assinada (1 h), guardada em cache no app por 50 min.
+
 ## E-mail do Auth (códigos de 6 dígitos)
 
 - **Local**: o mailpit (`http://127.0.0.1:54324`) recebe todos os e-mails; nada sai da máquina. Os testes leem os códigos por ele.

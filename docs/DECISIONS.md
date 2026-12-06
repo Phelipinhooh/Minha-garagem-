@@ -63,6 +63,23 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | Exclusão de conta pelo app desativada até a `delete-account` existir na homologação | A exclusão precisa da `service_role`, que nunca vai para o app. Aviso claro + canal de privacidade |
 | Removida a opção `lock` do cliente Supabase | Obsoleta no supabase-js 2.120, que já coordena a renovação da sessão |
 
+## Decisões técnicas da Etapa 4 (baixo risco, documentadas)
+
+| Decisão | Motivo |
+|---|---|
+| Exclusão definitiva de veículo pela RPC `delete_vehicle`, que devolve os caminhos dos arquivos | Atômica no banco; o app apaga os arquivos depois (o Storage não aceita exclusão por SQL). Seção 8.7: aviso claro antes |
+| `photo_path` restrito à pasta do próprio veículo (CHECK) | A foto não pode apontar para arquivos de outro veículo ou de outra pessoa |
+| Atualizações de veículo exigem exatamente 1 linha afetada | A RLS devolve 0 linhas sem erro para veículo alheio; sem essa checagem, a troca de foto deixaria arquivo órfão |
+| Foto do veículo: lado maior 1024 px, até 150 KB, JPEG em passos de qualidade; nome novo a cada troca | D7; a recodificação remove o EXIF (inclusive GPS); nome novo evita cache velho |
+| `expo-image` com `cacheKey` = caminho no Storage | A URL assinada muda, mas a imagem continua no cache de disco |
+| Marca/modelo do catálogo têm prioridade; marca manual força modelo manual | D6 e 8.5: o valor manual fica só no veículo, sem alterar o catálogo |
+| Tipo de uso só "Pessoal" e "Profissional" na tela | Seção 8.2; o banco aceita outros valores para o futuro |
+| Seletor de catálogo sem animação na web | O modal da web prende o foco durante a animação de saída; o que se digitava logo depois se perdia (achado no E2E) |
+| Após excluir, `router.dismissTo('/garage')` | `replace` empilhava uma segunda Garagem (achado no E2E) |
+| Estado atual dos consentimentos desempata pela ordem de inserção (`seq`) | Registros na mesma transação têm o mesmo `created_at`; o desempate por UUID era aleatório (teste intermitente) |
+| CSP do build: `img-src` inclui o Supabase local, como o `connect-src` | Permite exibir as fotos no E2E contra o Supabase local; o Supabase de homologação já é coberto por `*.supabase.co` |
+| Correção auditada do km fica para a Etapa 6 | Como no plano aprovado, junto com o histórico; a RPC já existe |
+
 ## Pendente de confirmação do proprietário
 
 - **Identificador do app** (Android `applicationId` / iOS `bundleIdentifier`): `br.com.balcaodamoto.minhagaragem`, baseado no domínio do proprietário.

@@ -253,14 +253,14 @@ isOneToOne: false
                   ]
                 },"user_consents": {
                   Row: {
-                    "accepted": boolean,"accepted_at": string | null,"consent_type": string,"created_at": string,"document_version": string,"id": string,"revoked_at": string | null,"user_id": string
+                    "accepted": boolean,"accepted_at": string | null,"consent_type": string,"created_at": string,"document_version": string,"id": string,"revoked_at": string | null,"seq": number,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted": boolean,"accepted_at"?: string | null,"consent_type": string,"created_at"?: string,"document_version": string,"id"?: string,"revoked_at"?: string | null,"user_id": string
+                    "accepted": boolean,"accepted_at"?: string | null,"consent_type": string,"created_at"?: string,"document_version": string,"id"?: string,"revoked_at"?: string | null,"seq"?: never,"user_id": string
                   }
                   Update: {
-                    "accepted"?: boolean,"accepted_at"?: string | null,"consent_type"?: string,"created_at"?: string,"document_version"?: string,"id"?: string,"revoked_at"?: string | null,"user_id"?: string
+                    "accepted"?: boolean,"accepted_at"?: string | null,"consent_type"?: string,"created_at"?: string,"document_version"?: string,"id"?: string,"revoked_at"?: string | null,"seq"?: never,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -406,6 +406,9 @@ isOneToOne: false
                            },
 "create_vehicle":
 { Args: { "p_brand_id"?: string,"p_client_request_id"?: string,"p_current_odometer": number,"p_custom_brand"?: string,"p_custom_model"?: string,"p_engine_description"?: string,"p_license_plate"?: string,"p_manufacture_year": number,"p_model_id"?: string,"p_model_year"?: number,"p_other_type_description"?: string,"p_usage_type"?: string,"p_vehicle_type_id": string }; Returns: string
+                           },
+"delete_vehicle":
+{ Args: { "p_vehicle_id": string }; Returns: Json
                            },
 "format_km":
 { Args: { "value": number }; Returns: string

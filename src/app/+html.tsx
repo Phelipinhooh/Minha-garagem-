@@ -21,7 +21,7 @@ const CONTENT_SECURITY_POLICY = [
   `script-src 'self' 'wasm-unsafe-eval' blob: ${EXPO_ROUTER_HYDRATE_HASH}`,
   "worker-src 'self' blob:",
   "connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co http://127.0.0.1:54321 http://localhost:54321",
-  "img-src 'self' data: blob: https://*.supabase.co",
+  "img-src 'self' data: blob: https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321",
   "style-src 'self' 'unsafe-inline'",
   "font-src 'self' data:",
   "object-src 'none'",
