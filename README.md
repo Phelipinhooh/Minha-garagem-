@@ -101,6 +101,6 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 | 2. Banco | Concluída (Supabase local) |
 | 3. Auth e perfil | Concluída (Supabase local); exclusão de conta aguarda o P3 |
 | 4. Garagem | Concluída e aprovada |
-| 5. Manutenções | Concluída nesta entrega (Supabase local, sem novo deploy); aguarda aprovação |
-| Web de homologação | No ar: https://minha-garagem.expo.app (pré-visualização de telas, sem backend) |
+| 5. Manutenções | Concluída e aprovada (Supabase local) |
+| Web de homologação | No ar: https://minha-garagem.expo.app (pré-visualização de telas, sem backend), com a correção de layout e do seletor de fotos do iPhone; aguarda a confirmação do proprietário no aparelho |
 | 6 a 9 | Pendentes |

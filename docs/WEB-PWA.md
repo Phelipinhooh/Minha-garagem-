@@ -66,11 +66,21 @@ npx eas-cli@latest deploy --prod --non-interactive
   - Nas sessões em nuvem, ele é um *network secret* do ambiente, e o proxy o injeta nas chamadas para `*.expo.dev`. O `eas-cli` só precisa de um valor fictício em `EXPO_TOKEN` para aceitar rodar.
   - Na máquina do proprietário, basta `eas login`.
 - **Rede do ambiente em nuvem:** liberados só os hosts exatos `eas.expo.app` (upload do deploy) e `minha-garagem.expo.app` (verificação).
+- **Se o link principal continuar com o build antigo** (os arquivos novos dão 404 em `minha-garagem.expo.app`): promova de novo o mesmo deploy com `npx eas-cli@latest deploy:alias --prod --id <id> --non-interactive`. Em 2026-12-06 a primeira promoção não mudou o alias, e a segunda, com o mesmo id, resolveu.
+- **Conferência de qual build está no ar:** compare o `entry-<hash>.js` do HTML público com o de `dist/_expo/static/js/web/`.
+
+### Histórico de deploys
+
+| Data | Deploy | Conteúdo |
+|---|---|---|
+| 2026-12-06 | primeiro deploy (`eb17ef1`) | Etapas 1–4, pré-visualização |
+| 2026-12-06 | `docxjhf451` (`a54a500`) | Correção de layout e do seletor de fotos do iPhone; inclui o código da Etapa 5 (sem backend na pré-visualização). `test:web-iphone` e `web-smoke` passaram contra a URL pública |
 
 ### Verificação
 
 ```bash
 SMOKE_BASE_URL=https://minha-garagem.expo.app node tests/e2e/web-smoke.mjs
+IPHONE_BASE_URL=https://minha-garagem.expo.app node tests/e2e/web-iphone.mjs
 ```
 
 Roda os mesmos testes de fumaça do build local, agora contra a URL pública:
