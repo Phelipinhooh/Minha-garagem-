@@ -123,8 +123,17 @@ function VehicleDetail({ vehicle, photoFailed }: { vehicle: Vehicle; photoFailed
             ))}
           </View>
         ) : null}
-        <ListRow icon="alarm-outline" title="Lembretes" subtitle={countLabel(counts.reminders, 'lembrete', 'lembretes')} />
-        <Text style={styles.hint}>Os lembretes chegam numa próxima etapa desta versão de testes.</Text>
+        <ListRow
+          icon="alarm-outline"
+          title="Lembretes"
+          subtitle={countLabel(counts.reminders, 'lembrete', 'lembretes')}
+          onPress={() => router.push({ pathname: '/(tabs)/reminders', params: { veiculo: vehicle.id } })}
+        />
+        <Button
+          label="+ Novo lembrete"
+          variant="secondary"
+          onPress={() => router.push({ pathname: '/reminders/new', params: { veiculo: vehicle.id } })}
+        />
       </Card>
 
       <Button label="Editar veículo" onPress={() => router.push({ pathname: '/vehicles/[id]/edit', params: { id: vehicle.id } })} />

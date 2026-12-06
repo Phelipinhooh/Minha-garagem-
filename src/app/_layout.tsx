@@ -54,6 +54,8 @@ function RootNavigator() {
         <Stack.Screen name="vehicles/[id]/maintenance/new" options={{ headerShown: true, title: 'Registrar manutenção' }} />
         <Stack.Screen name="maintenances/[id]/index" options={{ headerShown: true, title: 'Manutenção' }} />
         <Stack.Screen name="maintenances/[id]/edit" options={{ headerShown: true, title: 'Editar manutenção' }} />
+        <Stack.Screen name="reminders/new" options={{ headerShown: true, title: 'Novo lembrete' }} />
+        <Stack.Screen name="reminders/[id]/edit" options={{ headerShown: true, title: 'Editar lembrete' }} />
         <Stack.Screen name="profile/change-password" options={{ headerShown: true, title: 'Alterar senha' }} />
         <Stack.Screen name="profile/consents" options={{ headerShown: true, title: 'Consentimentos' }} />
         <Stack.Screen name="profile/privacy" options={{ headerShown: true, title: 'Meus dados e privacidade' }} />

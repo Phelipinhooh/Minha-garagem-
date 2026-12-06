@@ -105,6 +105,7 @@ function useInvalidateAfterWrite() {
       queryClient.invalidateQueries({ queryKey: maintenanceKeys.all(userId) }),
       queryClient.invalidateQueries({ queryKey: vehicleKeys.all(userId) }),
       queryClient.invalidateQueries({ queryKey: ['odometer', userId] }), // leituras do hodômetro
+      queryClient.invalidateQueries({ queryKey: ['reminders', userId] }), // estado por km muda com o hodômetro
     ]);
 }
 

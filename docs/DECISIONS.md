@@ -108,6 +108,13 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 - **Correção do hodômetro** (D5) em tela própria "Hodômetro", com dica dos limites vizinhos, resumo de confirmação e lista de "Correções registradas". A regra continua no banco; a tela só antecipa a mensagem. `odometer_bounds` ordena leituras do mesmo dia por `(created_at, odometer_value)`.
 - **Testes**: pgTAP `007_history`, `tests/unit/history.test.ts`, `tests/integration/history.int.test.ts` e `npm run test:web-history`.
 
+## Decisões técnicas da Etapa 7 (baixo risco, documentadas)
+
+- **Sem migration nova:** tabela, RLS, grants por coluna e checagem de categoria/posse já existiam. O status (em dia, próximo, vencido) é calculado no app, não gravado, para acompanhar o hodômetro sem gatilhos.
+- **Notificações locais por plataforma** (`index.native.ts` / `index.ts`): Android agenda com IDs determinísticos; web não notifica. Por km só há aviso ao abrir o app ou atualizar o km (limitação em `docs/NOTIFICATIONS.md`).
+- **Permissão contextualizada:** cartão explicativo antes do pedido; recusa nunca bloqueia o uso.
+- **Testes:** pgTAP `008_reminders`, `reminders.test.ts`, `notificationsNative.test.ts`, `reminders.int.test.ts`, `test:web-reminders`.
+
 ## Deploy de homologação (Expo Hosting Free)
 
 | Decisão | Motivo |

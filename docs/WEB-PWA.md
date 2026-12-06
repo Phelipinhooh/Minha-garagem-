@@ -118,7 +118,7 @@ Bugs encontrados no teste do proprietário (Safari e app da Tela de Início) e a
 
 ## Limitações na web e no iPhone
 
-- **Notificações**: não são enviadas no PWA do iPhone nesta fase. Os lembretes ficam sempre visíveis dentro do app, e a tela de Lembretes avisa o usuário web.
+- **Notificações**: não são enviadas no PWA do iPhone nesta fase. Os lembretes ficam sempre visíveis dentro do app, e a tela de Lembretes avisa o usuário web (detalhes em [NOTIFICATIONS.md](NOTIFICATIONS.md)).
 - **Sessão**: fica no `localStorage`. O iOS pode limpar dados de sites; nesse caso basta entrar de novo (ver [SESSION.md](SESSION.md)).
 - **OCR**: Tesseract.js, mais lento e menos preciso que o ML Kit (ver [OCR.md](OCR.md)).
 - **Placas**: sempre digitadas. OCR de placa não faz parte da Fase 1.

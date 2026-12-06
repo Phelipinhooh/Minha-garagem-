@@ -31,7 +31,7 @@ Para apontar o app para o Supabase local, use no `.env` (nunca versionado) a URL
 | `maintenance_items` | Itens de uma nota com vários itens | CRUD dos próprios |
 | `maintenance_attachments` | 1 foto de nota + 1 do hodômetro por manutenção | Inserção e exclusão dos próprios |
 | `maintenance_ocr_results` | Campos sugeridos pelo OCR no aparelho (sem texto bruto) | Inserção, exclusão, marcar revisado |
-| `maintenance_reminders` | Lembretes por data e/ou km | CRUD dos próprios |
+| `maintenance_reminders` | Lembretes por data e/ou km (status calculado no app, ver [NOTIFICATIONS.md](NOTIFICATIONS.md)) | CRUD dos próprios |
 
 Diferenças em relação ao modelo da seção 13 do Prompt Mestre (todas para reforçar as regras):
 

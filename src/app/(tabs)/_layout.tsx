@@ -1,11 +1,14 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 
+import { useReminderNotifications } from '@/features/reminders/useReminderNotifications';
 import { colors } from '@/theme';
 
 const TAB_ICON_SIZE = 22;
 
 export default function TabsLayout() {
+  // Mantém os avisos locais em dia enquanto o usuário está na área logada.
+  useReminderNotifications();
   return (
     <Tabs
       screenOptions={{

@@ -8,6 +8,7 @@ import { createAttachmentService } from '@/services/maintenance/attachmentServic
 import { createCategoryService } from '@/services/maintenance/categoryService';
 import { createMaintenanceService } from '@/services/maintenance/maintenanceService';
 import { createOdometerService } from '@/services/odometer/odometerService';
+import { createReminderService } from '@/services/reminders/reminderService';
 import { createProfileService } from '@/services/profile/profileService';
 import { getSupabase } from '@/services/supabase/client';
 import { createVehiclePhotoService } from '@/services/vehicles/vehiclePhotoService';
@@ -30,6 +31,7 @@ export function useServices() {
       maintenances: createMaintenanceService(client),
       attachments: createAttachmentService(client),
       odometer: createOdometerService(client),
+      reminders: createReminderService(client),
     };
   }, []);
 }
