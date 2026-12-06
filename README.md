@@ -105,7 +105,7 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 | 3. Auth e perfil | Concluída (Supabase local); exclusão de conta aguarda o P3 |
 | 4. Garagem | Concluída e aprovada |
 | 5. Manutenções | Concluída e aprovada (Supabase local) |
-| Web de homologação | No ar: https://minha-garagem.expo.app (pré-visualização de telas, sem backend), com a correção de layout e do seletor de fotos do iPhone; aguarda a confirmação do proprietário no aparelho |
+| Web de homologação | No ar: https://minha-garagem.expo.app **com o Supabase de homologação** (P3, deploy `enji4fzsf2`, 2026-12-06 19:59 UTC): é preciso criar conta; a pré-visualização sem backend saiu deste build |
 | 6. Histórico | Concluída (Supabase local) |
-| 7. Lembretes | Concluída (Supabase local); aguarda aprovação. Notificação em aparelho Android real ainda não testada |
+| 7. Lembretes | **Aprovada** (commit `6958377`); pronta no Supabase de homologação. Notificação em aparelho Android real ainda não testada |
 | 8 e 9 | Pendentes |

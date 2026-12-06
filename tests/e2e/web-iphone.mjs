@@ -31,6 +31,26 @@ const shotsDir = process.env.IPHONE_SHOTS_DIR;
 const fixture = path.join(root, 'tests', 'fixtures', 'nota-ficticia-foto.jpg');
 const INSETS = { top: 47, bottom: 34, left: 0, right: 0 };
 
+// Modo com backend (IPHONE_LOGIN=1): sem pré-visualização; cria uma conta sintética
+// pela API pública (anon) e entra pelo formulário. Pula o teste de OCR (só existe na pré-visualização).
+const loginMode = process.env.IPHONE_LOGIN === '1';
+const supaUrl = process.env.EXPO_PUBLIC_SUPABASE_URL;
+const synth = { name: 'Pessoa Ficticia iPhone', email: `e2e-iphone-${Date.now()}@example.com`, password: `Senha-ficticia-${Date.now()}` };
+if (loginMode) {
+  const { createClient } = createRequire(import.meta.url)('@supabase/supabase-js');
+  const { error } = await createClient(supaUrl, process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY, { auth: { persistSession: false } }).auth.signUp({
+    email: synth.email, password: synth.password,
+    options: { data: { full_name: synth.name, consents: { terms_of_use: 'v1', privacy_policy: 'v1', marketing: false } } },
+  });
+  if (error) throw error;
+}
+async function enter(page) {
+  if (!loginMode) return page.getByRole('button', { name: 'Explorar a navegação (pré-visualização)' }).click();
+  await page.getByTestId('login-email').fill(synth.email);
+  await page.getByTestId('login-password').fill(synth.password);
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
+}
+
 const remoteBase = process.env.IPHONE_BASE_URL?.replace(/\/+$/, '');
 if (!remoteBase && !process.argv.includes('--no-build')) {
   console.log('Gerando build web de pré-visualização (sem Supabase)…');
@@ -60,7 +80,7 @@ async function open(mode) {
   page.on('pageerror', (e) => consoleErrors.push(`[${mode}] ${e}`));
   page.on('request', (r) => {
     const u = r.url();
-    if (!u.startsWith(base) && !u.startsWith('blob:') && !u.startsWith('data:')) external.push(u);
+    if (!u.startsWith(base) && !(supaUrl && loginMode && u.startsWith(supaUrl)) && !u.startsWith('blob:') && !u.startsWith('data:')) external.push(u);
   });
   // Registra como o seletor de arquivo é aberto (o Safari do iOS ignora cliques sintéticos).
   await page.addInitScript(() => {
@@ -123,7 +143,7 @@ function measure(page, headerTitle) {
 /** Primeiro elemento de conteúdo (texto) abaixo do cabeçalho. */
 function firstContentTop(page, text) {
   return page.evaluate((t) => {
-    const el = [...document.querySelectorAll('div')].find((e) => e.children.length === 0 && e.innerText?.startsWith(t));
+    const el = [...document.querySelectorAll('div')].find((e) => e.children.length === 0 && e.innerText?.toLowerCase().startsWith(t.toLowerCase()));
     return el?.getBoundingClientRect().top;
   }, text);
 }
@@ -146,8 +166,7 @@ try {
     await run(`[${mode}] login sem cabeçalho respeita as áreas seguras`, async () => {
       await page.goto(base + '/');
       await page.waitForURL('**/login');
-      const button = page.getByRole('button', { name: 'Explorar a navegação (pré-visualização)' });
-      await button.waitFor();
+      await page.getByRole('button', loginMode ? { name: 'Entrar', exact: true } : { name: 'Explorar a navegação (pré-visualização)' }).waitFor();
       await page.waitForTimeout(300);
       await shot(page, `${tag}-login`);
       const m = await page.evaluate(() => ({ rootHeight: document.getElementById('root').getBoundingClientRect().height, innerHeight, scrollWidth: document.documentElement.scrollWidth, innerWidth }));
@@ -159,13 +178,17 @@ try {
         const r = el.getBoundingClientRect();
         return [r.top, innerHeight - r.bottom];
       });
-      assert.deepEqual(box, [insets.top, insets.bottom], 'tela sem cabeçalho aplica as áreas de cima e de baixo');
+      // No login real o formulário é mais alto que a janela: rola, então a base pode passar da tela.
+      if (loginMode) assert.ok(box[0] === insets.top && box[1] <= insets.bottom, `login: topo ${box[0]}, base ${box[1]}`);
+      else assert.deepEqual(box, [insets.top, insets.bottom], 'tela sem cabeçalho aplica as áreas de cima e de baixo');
     });
 
-    const firstContent = { Garagem: 'Sua garagem está vazia', Lembretes: 'Lembretes na versão web', Perfil: 'Pré-visualização sem conta' };
+    const firstContent = loginMode
+      ? { Garagem: 'Você ainda não cadastrou', Lembretes: 'Lembretes na versão web', Perfil: 'Conta' }
+      : { Garagem: 'Sua garagem está vazia', Lembretes: 'Lembretes na versão web', Perfil: 'Pré-visualização sem conta' };
     const contentTops = {};
     await run(`[${mode}] abas Garagem, Lembretes e Perfil em tela cheia, sem cortes`, async () => {
-      await page.getByRole('button', { name: 'Explorar a navegação (pré-visualização)' }).click();
+      await enter(page);
       await page.waitForURL('**/garage');
       for (const [tab, title] of [['Garagem', 'Minha Garagem'], ['Lembretes', 'Lembretes'], ['Perfil', 'Perfil']]) {
         await page.getByRole('tab', { name: new RegExp(tab) }).click();
@@ -179,7 +202,8 @@ try {
         assert.ok(Math.abs(m.tabBarBottom - m.innerHeight) <= 1, `${tab}: barra de abas deve ir até a base`);
         assert.ok(m.innerHeight - m.tabListBottom >= insets.bottom, `${tab}: abas sob o indicador inferior`);
         for (const l of m.labels) assert.ok(!l.clipped, `${tab}: rótulo "${l.text}" cortado`);
-        if (tab !== 'Garagem') contentTops[tab] = (await firstContentTop(page, firstContent[tab])) - m.headerBottom;
+        if (tab !== 'Garagem') contentTops[tab] =
+          (loginMode ? (await page.getByText(firstContent[tab], { exact: tab === 'Perfil' }).first().boundingBox()).y : await firstContentTop(page, firstContent[tab])) - m.headerBottom;
       }
     });
 
@@ -190,7 +214,7 @@ try {
       }
     });
 
-    if (mode === 'tela cheia') {
+    if (mode === 'tela cheia' && !loginMode) {
       const gallery = page.getByRole('button', { name: 'Escolher da galeria' });
       await run('[tela cheia] tela de pilha (teste de OCR): cabeçalho fora da barra de status', async () => {
         await page.getByRole('tab', { name: /Perfil/ }).tap();

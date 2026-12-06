@@ -8,7 +8,7 @@
 
 | Serviço | Uso | Plano | Situação |
 |---|---|---|---|
-| Supabase | Banco, Auth, Storage, Edge Function `delete-account` | Free | **Local (Docker) em uso desde a Etapa 2** (`npm run db:start`, ver [DATABASE.md](DATABASE.md)). Pendente (P3): projeto de homologação |
+| Supabase | Banco, Auth, Storage, Edge Function `delete-account` | Free | **Local (Docker) em uso desde a Etapa 2** (`npm run db:start`, ver [DATABASE.md](DATABASE.md)). **Homologação (P3) no ar:** projeto `iqtwhrdtrrruphvoqemh`, região **us-west-2** (Oregon, não São Paulo; só dados sintéticos). Migrations e seed aplicados por `scripts/remote-migrate.mjs` (Management API, token só pelo proxy). Auth por `scripts/remote-auth-config.mjs`: confirmação de e-mail desligada; modelos pt-BR **não aplicáveis no plano Free com SMTP padrão** (`entitlement_required`), ficam para o SMTP próprio (Resend). Verificação: `npm run test:web-remote` (signup, garagem, manutenção e RLS entre duas contas); limpeza: `node scripts/remote-cleanup.mjs --apply`. Em ambiente com proxy, Node precisa de `NODE_USE_ENV_PROXY=1` e o host do projeto liberado |
 | Expo (EAS Build) | APK Android interno (Dev Build e preview) | Free (cota mensal de builds) | Conta `phelipinhoohs-team` e projeto `minha-garagem` criados; `EXPO_TOKEN` só como segredo do ambiente. Nenhum build Android feito ainda |
 | Expo Hosting | URL pública da web/PWA para testes | Free (sem domínio próprio) | **No ar:** https://minha-garagem.expo.app (homologação, com a pré-visualização ligada; ver [WEB-PWA.md](WEB-PWA.md)) |
 | Cloudflare Pages | `garagem.balcaodamoto.com.br` | Free | Depois. Sem DNS por ora |

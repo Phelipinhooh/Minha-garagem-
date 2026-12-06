@@ -141,3 +141,5 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
   - É só um identificador técnico, sem vínculo funcional com o Balcão da Moto.
   - **Fica permanente após a primeira publicação na Play Store.** Pode ser trocado livremente até lá.
 - **P4 — Controlador e canal de privacidade**: razão social, CNPJ, endereço, encarregado (DPO) e e-mail de privacidade para os Termos e a Política (ver [LGPD.md](LGPD.md)). Até lá, os textos têm marcadores e o app mostra "canal de privacidade em definição".
+
+- **P3 — Homologação com backend real**: migrations e seed pela Management API (o `db push` precisa de TCP/senha de banco e não passa pelo proxy HTTPS), registradas em `supabase_migrations.schema_migrations`; Auth com autoconfirm. Região us-west-2 aceita só enquanto houver dados sintéticos (ver [LGPD.md](LGPD.md)). E2E remoto com RLS entre duas contas (`test:web-remote`) e `test:web-iphone` com `IPHONE_LOGIN=1`.

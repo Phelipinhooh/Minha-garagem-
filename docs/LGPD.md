@@ -66,7 +66,7 @@ só os metadados. Senha e tokens nunca são exportados. A RLS garante que só vo
 
 ## Operadores e transferência internacional
 
-- **Supabase** (banco, Auth, Storage). Recomendação para o P3: criar o projeto de homologação na região
+- **Supabase** (banco, Auth, Storage). Recomendação para o P3: criar o projeto na região
   **South America (São Paulo)**, evitando transferência internacional dos dados armazenados. A escolha da região
   é feita na criação do projeto e não muda depois.
 - **Hospedagem web** (Expo Hosting agora, Cloudflare Pages depois): serve apenas os arquivos do app; não recebe
@@ -78,3 +78,5 @@ só os metadados. Senha e tokens nunca são exportados. A RLS garante que só vo
 
 HTTPS; RLS em todas as tabelas; `service_role` nunca no app; sessão cifrada no Android (D4) e `localStorage` com CSP
 na web; recuperação de senha com resposta neutra (não revela se o e-mail existe); troca de senha exige a senha atual.
+
+> **Estado do P3:** o projeto de homologação foi criado em **us-west-2** (EUA), não em São Paulo. Não há dados reais nele (só sintéticos). Antes de qualquer dado real, recriar o projeto em São Paulo (a região não muda depois de criado) ou registrar a transferência internacional.
