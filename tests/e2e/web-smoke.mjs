@@ -5,6 +5,8 @@
  * OCR local (Tesseract.js) com notas FICTÍCIAS.
  *
  * Uso: npm run build:web && node tests/e2e/web-smoke.mjs
+ * Contra um deploy já publicado (sem servidor local):
+ *   SMOKE_BASE_URL=https://minha-garagem.expo.app node tests/e2e/web-smoke.mjs
  */
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -15,8 +17,9 @@ import { serveDist } from './serve-dist.mjs';
 
 const { chromium, devices } = createRequire(import.meta.url)('playwright');
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const server = await serveDist(path.join(root, 'dist'));
-const base = `http://127.0.0.1:${server.address().port}`;
+const remoteBase = process.env.SMOKE_BASE_URL?.replace(/\/+$/, '');
+const server = remoteBase ? null : await serveDist(path.join(root, 'dist'));
+const base = remoteBase ?? `http://127.0.0.1:${server.address().port}`;
 
 const results = [];
 const check = (name, fn) => results.push({ name, fn });
@@ -24,6 +27,9 @@ const check = (name, fn) => results.push({ name, fn });
 const browser = await chromium.launch();
 const context = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
 const page = await context.newPage();
+// Registra TODAS as requisições da sessão para provar que nada sai do site.
+const allRequests = [];
+page.on('request', (r) => allRequests.push(r.url()));
 const consoleErrors = [];
 page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
 page.on('pageerror', (e) => consoleErrors.push(String(e)));
@@ -50,13 +56,14 @@ try {
     assert.match(head.viewport ?? '', /viewport-fit=cover/);
     assert.ok(head.csp, 'CSP ausente');
     assert.equal(head.lang, 'pt-BR');
-    const manifest = await (await page.request.get(base + '/manifest.webmanifest')).json();
+    // fetch dentro da página: mesmo caminho de rede do navegador (proxy incluso).
+    const status = (url) => page.evaluate(async (u) => (await fetch(u)).status, url);
+    const manifest = await page.evaluate(async (u) => (await fetch(u)).json(), base + '/manifest.webmanifest');
     assert.equal(manifest.display, 'standalone');
     for (const icon of manifest.icons) {
-      const r = await page.request.get(base + icon.src);
-      assert.equal(r.status(), 200, `ícone ${icon.src}`);
+      assert.equal(await status(base + icon.src), 200, `ícone ${icon.src}`);
     }
-    assert.equal((await page.request.get(base + '/icons/apple-touch-icon.png')).status(), 200);
+    assert.equal(await status(base + '/icons/apple-touch-icon.png'), 200);
   });
 
   check('pré-visualização abre as abas Garagem, Lembretes e Perfil', async () => {
@@ -105,6 +112,14 @@ try {
       console.log(`✘ ${name}\n    ${e instanceof Error ? e.message : e}`);
     }
   }
+  const isLocal = (u) => u.startsWith(base) || u.startsWith('blob:') || u.startsWith('data:');
+  const external = [...new Set(allRequests.filter((u) => !isLocal(u)))];
+  if (external.length) {
+    console.log('Requisições para fora do site:\n  ' + external.join('\n  '));
+    failed++;
+  } else {
+    console.log(`✔ nenhuma requisição externa (${allRequests.length} requisições, todas em ${base})`);
+  }
   const relevantErrors = consoleErrors.filter((e) => !/favicon/i.test(e));
   if (relevantErrors.length) {
     console.log('Erros no console do navegador:\n  ' + relevantErrors.join('\n  '));
@@ -114,5 +129,5 @@ try {
   process.exitCode = failed ? 1 : 0;
 } finally {
   await browser.close();
-  server.close();
+  server?.close();
 }

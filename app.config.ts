@@ -67,7 +67,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   experiments: {
     typedRoutes: true,
   },
+  // Identificadores públicos do projeto no Expo (não são segredos). O acesso
+  // à conta usa EXPO_TOKEN, que nunca entra no repositório.
+  owner: 'phelipinhoohs-team',
   extra: {
     brandActionColor: BRAND_ACTION,
+    eas: { projectId: 'd5969745-702b-4f24-9397-0d5334c699a1' },
   },
 });

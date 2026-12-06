@@ -9,8 +9,8 @@
 | Serviço | Uso | Plano | Situação |
 |---|---|---|---|
 | Supabase | Banco, Auth, Storage, Edge Function `delete-account` | Free | **Local (Docker) em uso desde a Etapa 2** (`npm run db:start`, ver [DATABASE.md](DATABASE.md)). Pendente (P3): projeto de homologação |
-| Expo (EAS Build) | APK Android interno (Dev Build e preview) | Free (cota mensal de builds) | Pendente (P2): conta gratuita do proprietário |
-| Expo Hosting | URL pública da web/PWA para testes | Free (sem domínio próprio) | Pendente (P2): `EXPO_TOKEN` como segredo |
+| Expo (EAS Build) | APK Android interno (Dev Build e preview) | Free (cota mensal de builds) | Conta `phelipinhoohs-team` e projeto `minha-garagem` criados; `EXPO_TOKEN` só como segredo do ambiente. Nenhum build Android feito ainda |
+| Expo Hosting | URL pública da web/PWA para testes | Free (sem domínio próprio) | **No ar:** https://minha-garagem.expo.app (homologação, com a pré-visualização ligada; ver [WEB-PWA.md](WEB-PWA.md)) |
 | Cloudflare Pages | `garagem.balcaodamoto.com.br` | Free | Depois. Sem DNS por ora |
 | Resend | SMTP do Supabase Auth (OTP) | Free | Depois, com o app pronto e aviso prévio (exige DNS) |
 | GitHub Actions | Ping semanal anti-pausa do Supabase (D8) | Free | Pronto: `.github/workflows/supabase-keepalive.yml`. Fica inativo até os *secrets* `SUPABASE_URL` e `SUPABASE_ANON_KEY` serem cadastrados no GitHub (P3) |

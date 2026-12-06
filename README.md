@@ -57,6 +57,8 @@ Sem Supabase configurado, o app abre em modo de **pré-visualização** (só for
 | `npm run seed:build` | Gera `supabase/seed.sql` a partir dos JSON versionados |
 | `npm run usage:check` | Uso do banco e do Storage com alerta a 70% dos limites gratuitos |
 
+Publicar a web de homologação no Expo Hosting Free: veja [docs/WEB-PWA.md](docs/WEB-PWA.md#deploy-de-homologação-expo-hosting-free). URL pública: https://minha-garagem.expo.app.
+
 Build Android (APK interno, sem loja): `npx eas-cli@latest build --profile development --platform android`.
 
 ## Estrutura
@@ -97,4 +99,5 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 | 2. Banco | Concluída (Supabase local) |
 | 3. Auth e perfil | Concluída (Supabase local); exclusão de conta aguarda o P3 |
 | 4. Garagem | Concluída nesta entrega (Supabase local); aguarda aprovação |
+| Web de homologação | No ar: https://minha-garagem.expo.app (pré-visualização de telas, sem backend) |
 | 5 a 9 | Pendentes |

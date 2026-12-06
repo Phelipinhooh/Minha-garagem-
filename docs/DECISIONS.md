@@ -80,6 +80,16 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | CSP do build: `img-src` inclui o Supabase local, como o `connect-src` | Permite exibir as fotos no E2E contra o Supabase local; o Supabase de homologação já é coberto por `*.supabase.co` |
 | Correção auditada do km fica para a Etapa 6 | Como no plano aprovado, junto com o histórico; a RPC já existe |
 
+## Deploy de homologação (Expo Hosting Free)
+
+| Decisão | Motivo |
+|---|---|
+| Build de homologação com `EXPO_PUBLIC_APP_ENV=staging` e sem Supabase, com a pré-visualização de telas acessível | Pedido do proprietário: navegar nas telas pelo iPhone antes de o backend de homologação existir (P3). Em produção, ou com o Supabase configurado, a pré-visualização some |
+| Deploy promovido a produção do Expo Hosting (`--prod`), em https://minha-garagem.expo.app | URL estável para o link de teste; plano Free, sem domínio próprio, sem DNS |
+| `owner` e `projectId` do EAS em `app.config.ts` | Identificadores públicos; o `eas init` não grava em configuração dinâmica |
+| `EXPO_TOKEN` só como *network secret* do ambiente; liberados apenas os hosts exatos `eas.expo.app` e `minha-garagem.expo.app` | Nenhum segredo no repositório; a menor abertura de rede necessária |
+| `tests/e2e/web-smoke.mjs` aceita `SMOKE_BASE_URL` e falha com qualquer requisição fora do site | A mesma verificação vale para o build local e para o deploy público; prova que o OCR não sai do aparelho |
+
 ## Pendente de confirmação do proprietário
 
 - **Identificador do app** (Android `applicationId` / iOS `bundleIdentifier`): `br.com.balcaodamoto.minhagaragem`, baseado no domínio do proprietário.

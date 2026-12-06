@@ -31,12 +31,54 @@ O teste web-smoke falha se houver violação de CSP no console.
 
 ## Hospedagem (custo zero, sem DNS por enquanto)
 
-1. **Expo Hosting Free (testes imediatos)**: `npx eas-cli@latest deploy` publica `dist/` numa URL pública do Expo.
-   - Exige conta Expo gratuita e `EXPO_TOKEN`, guardado **só como segredo** (nunca no repositório).
+1. **Expo Hosting Free (testes imediatos)**: **no ar** em **https://minha-garagem.expo.app** (ver "Deploy de homologação" abaixo).
    - O plano gratuito não aceita domínio próprio.
 2. **Cloudflare Pages Free (depois)**: `garagem.balcaodamoto.com.br`. **Nenhuma alteração de DNS** sem aviso prévio e autorização do proprietário.
 
 As duas convivem. As URLs de cada uma precisam constar em "Site URL / Redirect URLs" do Supabase Auth (Etapa 3).
+
+## Deploy de homologação (Expo Hosting Free)
+
+- **URL pública:** https://minha-garagem.expo.app. Cada deploy também tem uma URL fixa própria, `minha-garagem--<id>.expo.app`.
+- **Projeto Expo:** `@phelipinhoohs-team/minha-garagem` (id `d5969745-702b-4f24-9397-0d5334c699a1`). O dono e o id ficam em `app.config.ts`; são identificadores públicos, não segredos.
+- **Plano Free:** sem cartão, sem domínio próprio, sem DNS.
+
+### Modo de pré-visualização ligado neste build (decisão do proprietário)
+
+Este é um build de **homologação/teste**, gerado com `EXPO_PUBLIC_APP_ENV=staging` e **sem** as variáveis do Supabase. Por isso a tela de login mostra o botão **"Explorar a navegação (pré-visualização)"**.
+
+- **Objetivo:** o proprietário navega pelas telas no iPhone antes de o backend de homologação existir (P3).
+- **Regra no código** (`AuthProvider`): a pré-visualização aparece só quando o Supabase **não** está configurado **e** o ambiente **não** é `production`.
+- **Consequências:**
+  - Um build de produção nunca mostra a pré-visualização.
+  - Quando a homologação receber as variáveis do Supabase, a pré-visualização some sozinha.
+- **O que a pré-visualização faz:** mostra as abas (Garagem vazia, Lembretes, Perfil) e a tela de teste do OCR com nota **fictícia**.
+- **O que não faz:** não cria conta, não salva dados e não acessa banco algum. Nenhum dado real.
+
+### Como publicar de novo
+
+```bash
+EXPO_PUBLIC_APP_ENV=staging npm run build:web      # sem EXPO_PUBLIC_SUPABASE_* no ambiente/.env
+npx eas-cli@latest deploy --prod --non-interactive
+```
+
+- **Credencial:** o `EXPO_TOKEN` nunca fica no repositório.
+  - Nas sessões em nuvem, ele é um *network secret* do ambiente, e o proxy o injeta nas chamadas para `*.expo.dev`. O `eas-cli` só precisa de um valor fictício em `EXPO_TOKEN` para aceitar rodar.
+  - Na máquina do proprietário, basta `eas login`.
+- **Rede do ambiente em nuvem:** liberados só os hosts exatos `eas.expo.app` (upload do deploy) e `minha-garagem.expo.app` (verificação).
+
+### Verificação
+
+```bash
+SMOKE_BASE_URL=https://minha-garagem.expo.app node tests/e2e/web-smoke.mjs
+```
+
+Roda os mesmos testes de fumaça do build local, agora contra a URL pública:
+- a raiz redireciona para `/login`;
+- manifest, ícones, meta tags Apple e CSP;
+- as abas da pré-visualização;
+- OCR das duas notas fictícias;
+- **nenhuma requisição fora do site**: o worker, o WASM e o `por.traineddata` do Tesseract.js são servidos pelo próprio deploy.
 
 ## Como instalar no iPhone
 
