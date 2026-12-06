@@ -1,0 +1,51 @@
+{
+  "version": "v1",
+  "source": "Prompt Mestre v3, seção 13.6 (lista inicial; não representa todo o mercado)",
+  "date": "2026-12-06",
+  "types": [
+    { "code": "car", "name": "Carro", "sort_order": 1 },
+    { "code": "motorcycle", "name": "Moto", "sort_order": 2 },
+    { "code": "van", "name": "Van", "sort_order": 3 },
+    { "code": "truck", "name": "Caminhão", "sort_order": 4 },
+    { "code": "other", "name": "Outro", "sort_order": 5 }
+  ],
+  "brands": {
+    "car": {
+      "Volkswagen": ["Gol", "Polo", "T-Cross", "Nivus", "Virtus"],
+      "Chevrolet": ["Onix", "Onix Plus", "Tracker", "Spin", "Montana"],
+      "Fiat": ["Uno", "Argo", "Mobi", "Strada", "Toro"],
+      "Ford": ["Ka", "Fiesta", "EcoSport", "Ranger", "Territory"],
+      "Toyota": ["Corolla", "Corolla Cross", "Yaris", "Hilux", "SW4"],
+      "Hyundai": ["HB20", "HB20S", "Creta", "Tucson", "Santa Fe"],
+      "Renault": ["Kwid", "Sandero", "Logan", "Duster", "Oroch"],
+      "BYD": ["Dolphin", "Dolphin Mini", "Yuan Plus", "Song Plus", "Seal"],
+      "Omoda/Jaecoo": ["Omoda 5", "Omoda 7", "Jaecoo 7", "Jaecoo 8"],
+      "GWM": ["Haval H6", "Haval H6 GT", "Ora 03", "Tank 300", "Poer"]
+    },
+    "motorcycle": {
+      "Honda": ["CG 160", "Biz", "PCX", "XRE 300", "CB 300F"],
+      "Yamaha": ["Factor 150", "Fazer 250", "Crosser 150", "Lander 250", "NMAX"],
+      "Suzuki": ["Burgman", "V-Strom 650", "GSX-S750", "GSX-R1000"],
+      "Kawasaki": ["Ninja 400", "Ninja 650", "Z400", "Versys 650", "Z900"],
+      "BMW Motorrad": ["G 310 R", "G 310 GS", "F 850 GS", "R 1250 GS", "S 1000 RR"],
+      "Dafra": ["NH 190", "Apache RTR 200", "Citycom 300", "Cruisym 150"],
+      "Shineray": ["SHI 175", "Worker 125", "Jet 125", "XY 150"]
+    },
+    "van": {
+      "Fiat": ["Fiorino", "Scudo", "Ducato"],
+      "Renault": ["Kangoo", "Master", "Trafic"],
+      "Mercedes-Benz": ["Sprinter", "Vito", "Citan"],
+      "Volkswagen": ["Kombi", "Transporter", "Crafter"],
+      "Ford": ["Transit", "Transit Custom", "Transit Connect"]
+    },
+    "truck": {
+      "Volvo": ["FH", "FM", "FMX", "VM"],
+      "Scania": ["R-Series", "S-Series", "G-Series", "P-Series"],
+      "Mercedes-Benz": ["Actros", "Atego", "Accelo", "Axor"],
+      "Iveco": ["Daily", "Tector", "Hi-Way", "S-Way"],
+      "DAF": ["XF", "CF", "LF", "XG"],
+      "Volkswagen Caminhões": ["Delivery", "Constellation", "Meteor", "Worker"]
+    },
+    "other": {}
+  }
+}

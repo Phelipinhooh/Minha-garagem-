@@ -1,0 +1,42 @@
+{
+  "version": "v1",
+  "source": "Prompt Mestre v3, seção 9.2. Específicas que repetem o nome de uma comum (Freios, Embreagem, Suspensão) não são duplicadas: a comum já vale para todos os tipos.",
+  "date": "2026-12-06",
+  "common": [
+    "Troca de óleo",
+    "Filtros",
+    "Freios",
+    "Pneus",
+    "Bateria",
+    "Revisão geral",
+    "Suspensão",
+    "Sistema elétrico",
+    "Arrefecimento",
+    "Transmissão",
+    "Correias e correntes",
+    "Velas e ignição",
+    "Embreagem",
+    "Direção",
+    "Outros"
+  ],
+  "by_type": {
+    "car": [
+      "Filtro de cabine",
+      "Correia dentada",
+      "Pastilhas e discos",
+      "Alinhamento e balanceamento",
+      "Fluido de transmissão",
+      "Sistema de ar-condicionado"
+    ],
+    "motorcycle": [
+      "Relação / corrente",
+      "Coroa e pinhão",
+      "Pastilhas ou lonas",
+      "Cabo de embreagem",
+      "Vela de ignição",
+      "Óleo de suspensão"
+    ],
+    "van": ["Filtros de combustível", "Freios", "Correias", "Embreagem", "Suspensão", "Sistema de carga"],
+    "truck": ["Sistema pneumático", "Freios", "Filtros de combustível", "Diferencial", "Embreagem", "Pneus e recapagem"]
+  }
+}

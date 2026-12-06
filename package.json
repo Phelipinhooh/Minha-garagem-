@@ -44,6 +44,7 @@
     "jest": "^30.5.2",
     "jest-expo": "^58.0.16",
     "sharp": "^0.35.6",
+    "supabase": "^3.5.0",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -56,7 +57,15 @@
     "test": "jest",
     "brand:generate": "node scripts/generate-brand-assets.mjs",
     "ocr:setup": "node scripts/copy-ocr-assets.mjs",
-    "test:web-smoke": "npm run build:web && node tests/e2e/web-smoke.mjs"
+    "test:web-smoke": "npm run build:web && node tests/e2e/web-smoke.mjs",
+    "db:start": "supabase start -x studio,imgproxy,logflare,vector,supavisor,edge-runtime,mailpit,realtime,postgres-meta",
+    "db:stop": "supabase stop",
+    "db:reset": "supabase db reset",
+    "db:test": "node scripts/db-test.mjs",
+    "db:types": "supabase gen types typescript --local --schema public > src/types/database.ts",
+    "seed:build": "node scripts/build-seed.mjs",
+    "test:integration": "jest -c jest.integration.config.js",
+    "usage:check": "node scripts/usage-check.mjs"
   },
   "private": true,
   "jest": {

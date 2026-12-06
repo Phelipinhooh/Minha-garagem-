@@ -17,7 +17,7 @@ Fase 1 (MVP), em desenvolvimento por etapas. Um único código atende **Android*
 
 - Node.js 22+ e npm
 - Para Android: conta Expo gratuita (EAS Build) ou Android Studio local
-- Opcional: Docker, para o Supabase local (Etapa 2)
+- Docker, para o Supabase local (banco, Auth e Storage em desenvolvimento e testes)
 
 ## Configuração
 
@@ -47,6 +47,12 @@ Sem Supabase configurado, o app abre em modo de **pré-visualização** (só for
 | `npm run test:web-smoke` | Build web + teste de fumaça no Chromium (Playwright do ambiente), incluindo o OCR com notas fictícias |
 | `npm run brand:generate` | Regenera ícones, splash e imagens do PWA a partir de `assets/brand/` |
 | `npm run ocr:setup` | Copia os arquivos do Tesseract.js para `public/ocr` (o build web já roda isso) |
+| `npm run db:start` / `db:stop` | Sobe/para o Supabase local (Docker) |
+| `npm run db:test` | Banco do zero + seed idempotente + pgTAP + integração pela API (ver [docs/DATABASE.md](docs/DATABASE.md)) |
+| `npm run db:reset` | Recria o banco local (migrations + seed) |
+| `npm run db:types` | Regenera `src/types/database.ts` a partir do schema |
+| `npm run seed:build` | Gera `supabase/seed.sql` a partir dos JSON versionados |
+| `npm run usage:check` | Uso do banco e do Storage com alerta a 70% dos limites gratuitos |
 
 Build Android (APK interno, sem loja): `npx eas-cli@latest build --profile development --platform android`.
 
@@ -56,12 +62,14 @@ Build Android (APK interno, sem loja): `npx eas-cli@latest build --profile devel
 src/app/          rotas (Expo Router)
 src/components/   componentes de interface
 src/features/     lógica por módulo (auth, ...)
-src/domain/       regras puras e testáveis (parser de OCR, ...)
+src/domain/       regras puras e testáveis (parser de OCR, placas, ...)
 src/services/     integrações (Supabase, sessão, OCR, imagem)
 src/theme/        cores e tokens (nunca use cores direto nas telas)
+src/types/        tipos gerados do banco (npm run db:types)
+supabase/         migrations, seed versionado, testes pgTAP, config local
 modules/mlkit-ocr módulo Expo local (Android) com ML Kit
 scripts/          geração de ícones, notas fictícias, assets de OCR
-tests/            unit (Jest), e2e (Playwright), fixtures sintéticos
+tests/            unit e integração (Jest), e2e (Playwright), utils (placas fictícias), fixtures sintéticos
 docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 ```
 
@@ -72,6 +80,8 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 - [Web/PWA](docs/WEB-PWA.md)
 - [OCR](docs/OCR.md)
 - [Sessão persistente](docs/SESSION.md)
+- [Banco de dados](docs/DATABASE.md)
+- [Placas](docs/PLATES.md)
 - [Decisões aprovadas](docs/DECISIONS.md)
 
 ## Status das etapas
@@ -79,5 +89,6 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 | Etapa | Situação |
 |---|---|
 | 0. Planejamento | Aprovado (revisão 2) |
-| 1. Fundação | Concluída nesta entrega; aguarda validação no iPhone e no Android |
-| 2 a 9 | Pendentes |
+| 1. Fundação | Concluída; aguarda validação no iPhone e no Android (P2) |
+| 2. Banco | Concluída nesta entrega (Supabase local); aguarda aprovação |
+| 3 a 9 | Pendentes |

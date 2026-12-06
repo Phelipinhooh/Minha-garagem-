@@ -31,6 +31,21 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | CSP no build web de produção | Reduz o risco de XSS, importante porque a sessão web fica no `localStorage` |
 | Modo "pré-visualização" sem backend, só fora de produção e sem Supabase configurado | Permite revisar a navegação no iPhone antes da Etapa 2/3 |
 
+## Decisões técnicas da Etapa 2 (baixo risco, documentadas)
+
+| Decisão | Motivo |
+|---|---|
+| Supabase local real (Docker + Supabase CLI como devDependency), sem simulação | Funcionou neste ambiente; os testes rodam contra os mesmos serviços da nuvem (Auth, PostgREST, Storage) |
+| Testes em pgTAP (`supabase test db`) + integração pela API com Jest | pgTAP cobre regras e RLS no banco; a integração cobre o caminho real do app, concorrência e Storage |
+| Invariante única do hodômetro: leituras ordenadas por data com km estritamente crescente | Uma regra só cobre manutenção normal, intermediária, retroativa (D1), edição e correção (D5), sem casos especiais |
+| `reading_date` como `DATE` | A manutenção é registrada por dia; evita conflito de fuso na comparação |
+| Data/km da manutenção só pela RPC `update_maintenance`; demais campos editados direto na tabela | Menos código no app, sem abrir brecha no hodômetro (privilégio por coluna) |
+| Erros com mensagem em português no banco e código estável no `hint` | O app exibe a mensagem pronta ou trata pelo código |
+| Catálogo legível também por anônimos | Dados públicos e não pessoais; permite o ping D8 com a chave anon |
+| `seed.sql` gerado a partir dos JSON versionados | Fonte única, revisável; checagem automática de desatualização |
+| Anexos só JPEG, até 400 KB, caminho `{user_id}/{maintenance_id}/arquivo.jpg` | O app sempre comprime para JPEG (~300 KB); o limite fica no bucket e na tabela |
+| `maintenance_ocr_results` recusa texto bruto e provedores fora do aparelho | Reforça no banco a regra de OCR só local e de dados mínimos |
+
 ## Pendente de confirmação do proprietário
 
 - **Identificador do app** (Android `applicationId` / iOS `bundleIdentifier`): `br.com.balcaodamoto.minhagaragem`, baseado no domínio do proprietário.

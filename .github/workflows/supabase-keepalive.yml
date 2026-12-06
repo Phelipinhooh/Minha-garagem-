@@ -1,0 +1,37 @@
+# D8: evita a pausa do Supabase Free (pausa após 7 dias sem uso).
+# Uma consulta leve e semanal ao catálogo público (sem dados de usuários).
+#
+# Segredos do repositório no GitHub (Settings > Secrets and variables > Actions),
+# NUNCA no código:
+#   SUPABASE_URL       URL do projeto de homologação
+#   SUPABASE_ANON_KEY  chave anon/publishable (pública por definição, protegida por RLS)
+# Enquanto os segredos não existirem (P3), o job só avisa e termina sem erro.
+name: Supabase keepalive
+
+on:
+  schedule:
+    - cron: '17 11 * * 1' # segundas, 08:17 em Brasília
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Consulta leve ao catálogo
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "::notice::Segredos SUPABASE_URL/SUPABASE_ANON_KEY ainda não configurados; nada a fazer."
+            exit 0
+          fi
+          status=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/vehicle_types?select=code&limit=1")
+          echo "HTTP $status"
+          test "$status" = "200"

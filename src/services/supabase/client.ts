@@ -2,18 +2,21 @@ import { createClient, processLock, type SupabaseClient } from '@supabase/supaba
 
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from '@/config/env';
 import { sessionStorage } from '@/services/auth/sessionStorage';
+import type { Database } from '@/types/database';
 
 /**
  * Cliente único do Supabase. Sessão persistente com renovação automática
  * (ver src/features/auth/AuthProvider.tsx para o vínculo com o ciclo de vida
  * do app). Retorna null enquanto o projeto não estiver configurado no .env.
  */
-let client: SupabaseClient | null = null;
+export type AppSupabaseClient = SupabaseClient<Database>;
 
-export function getSupabase(): SupabaseClient | null {
+let client: AppSupabaseClient | null = null;
+
+export function getSupabase(): AppSupabaseClient | null {
   if (!isSupabaseConfigured) return null;
   if (!client) {
-    client = createClient(supabaseUrl, supabaseAnonKey, {
+    client = createClient<Database>(supabaseUrl, supabaseAnonKey, {
       auth: {
         storage: sessionStorage,
         persistSession: true,

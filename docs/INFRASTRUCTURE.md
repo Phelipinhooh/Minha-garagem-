@@ -8,19 +8,19 @@
 
 | Serviço | Uso | Plano | Situação |
 |---|---|---|---|
-| Supabase | Banco, Auth, Storage, Edge Function `delete-account` | Free | Pendente (P3): criar o projeto de homologação até a Etapa 2/3. Desenvolvimento e testes usam o Supabase local (Docker) |
+| Supabase | Banco, Auth, Storage, Edge Function `delete-account` | Free | **Local (Docker) em uso desde a Etapa 2** (`npm run db:start`, ver [DATABASE.md](DATABASE.md)). Pendente (P3): projeto de homologação |
 | Expo (EAS Build) | APK Android interno (Dev Build e preview) | Free (cota mensal de builds) | Pendente (P2): conta gratuita do proprietário |
 | Expo Hosting | URL pública da web/PWA para testes | Free (sem domínio próprio) | Pendente (P2): `EXPO_TOKEN` como segredo |
 | Cloudflare Pages | `garagem.balcaodamoto.com.br` | Free | Depois. Sem DNS por ora |
 | Resend | SMTP do Supabase Auth (OTP) | Free | Depois, com o app pronto e aviso prévio (exige DNS) |
-| GitHub Actions | Ping semanal anti-pausa do Supabase (D8) | Free | Etapa 2. URL e chave anon nos *secrets* do GitHub |
+| GitHub Actions | Ping semanal anti-pausa do Supabase (D8) | Free | Pronto: `.github/workflows/supabase-keepalive.yml`. Fica inativo até os *secrets* `SUPABASE_URL` e `SUPABASE_ANON_KEY` serem cadastrados no GitHub (P3) |
 | Google ML Kit / Tesseract.js | OCR no aparelho | Gratuito, local | Sem cota, sem nuvem |
 
 ## Limites a monitorar (Supabase Free)
 
 | Recurso | Limite | Alerta interno (70%) | Como medir |
 |---|---|---|---|
-| Banco | 500 MB | 350 MB | `pg_database_size()` via `npm run usage:check` (Etapa 2) |
+| Banco | 500 MB | 350 MB | `npm run usage:check` (RPC `admin_usage_stats`, só `service_role`) |
 | Arquivos (Storage) | 1 GB | 700 MB | Soma do tamanho em `storage.objects` (mesmo script) |
 | Tráfego (egress) | 5 GB/mês | 3,5 GB | Painel de uso do Supabase (checagem manual semanal) |
 | Usuários ativos (Auth) | 50 mil/mês | — | Painel |
@@ -32,6 +32,12 @@ Medidas para economizar:
 - foto do hodômetro opcional, não guardada por padrão;
 - imagens carregadas só no detalhe, com cache.
 
+### Alerta de 70% (`npm run usage:check`)
+
+- Sem variáveis, mede o Supabase local.
+- Contra a homologação: exporte `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` **só no terminal de quem opera** (nunca no `.env` do app nem no repositório).
+- Saída: código 0 (ok), 2 (algum limite ≥ 70%) ou 1 (erro). O tráfego não é medível por SQL: conferir no painel semanalmente.
+
 ## Outros limites
 
 - **Expo Hosting Free**: cotas de requisições e banda do plano gratuito. Conferir no painel da Expo.
@@ -42,7 +48,7 @@ Medidas para economizar:
 
 ## Riscos
 
-- **Pausa por inatividade**: o projeto Supabase Free pausa após **1 semana sem uso**. A retomada é manual pelo painel. Mitigação: ping semanal (D8) a partir da Etapa 2.
+- **Pausa por inatividade**: o projeto Supabase Free pausa após **1 semana sem uso**. A retomada é manual pelo painel. Mitigação: ping semanal (D8), consulta leve ao catálogo público às segundas.
 - **Backups**: o plano Free não oferece backup diário para baixar. Estratégia: `supabase db dump` manual antes de marcos, guardado **fora** do repositório. Até a validação, só dados sintéticos.
 - **Mudança de limites**: planos gratuitos podem mudar sem aviso. Conferir mensalmente.
 

@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*', 'public/ocr/*', 'node_modules/*'],
+    ignores: ['dist/*', 'public/ocr/*', 'node_modules/*', 'src/types/database.ts'],
   },
   {
     // O app nunca pode importar utilitários de teste (ex.: gerador de placas fictícias).
