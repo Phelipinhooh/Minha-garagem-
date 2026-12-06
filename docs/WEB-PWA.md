@@ -75,6 +75,7 @@ npx eas-cli@latest deploy --prod --non-interactive
 |---|---|---|
 | 2026-12-06 | primeiro deploy (`eb17ef1`) | Etapas 1–4, pré-visualização |
 | 2026-12-06 | `docxjhf451` (`a54a500`) | Correção de layout e do seletor de fotos do iPhone; inclui o código da Etapa 5 (sem backend na pré-visualização). `test:web-iphone` e `web-smoke` passaram contra a URL pública |
+| 2026-12-06 16:10 UTC | `0a3o33u7sk` (`97be0c3`) | Nova leitura de OCR (pré-processamento, passadas múltiplas, leitura por tipo de documento); inclui a Etapa 6 (sem backend na pré-visualização). `test:web-iphone` (8 passos) e `web-smoke` passaram contra a URL pública |
 
 ### Verificação
 
