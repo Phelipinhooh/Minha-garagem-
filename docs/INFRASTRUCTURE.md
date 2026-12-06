@@ -52,6 +52,13 @@ Medidas para economizar:
 - Ao trocar a foto, a anterior é apagada; ao excluir o veículo, as fotos e notas também. Sobras de falhas de rede ficam para o script de órfãos (Etapa 8).
 - Leitura só por URL assinada (1 h), guardada em cache no app por 50 min.
 
+## Notas fiscais (Storage)
+
+- Uma foto de nota por manutenção, comprimida no aparelho: lado maior até 1600 px e no máximo 300 KB, sem EXIF. Caminho: `{user_id}/{maintenance_id}/nota-{timestamp}.jpg`.
+- A foto do painel (sugestão de km) não é guardada.
+- Ao trocar a nota, a anterior é apagada; ao excluir a manutenção ou o veículo, também. Sobras de falhas de rede ficam para o script de órfãos (Etapa 8).
+- Estimativa: com notas de ~250 KB, 1 GB comporta cerca de 4 mil notas. O alerta de 70% (`npm run usage:check`) avisa antes.
+
 ## E-mail do Auth (códigos de 6 dígitos)
 
 - **Local**: o mailpit (`http://127.0.0.1:54324`) recebe todos os e-mails; nada sai da máquina. Os testes leem os códigos por ele.

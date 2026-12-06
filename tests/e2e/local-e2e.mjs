@@ -60,6 +60,8 @@ export async function openBrowser(stack) {
   const page = await context.newPage();
   const consoleErrors = [];
   const external = [];
+  const failedResponses = [];
+  page.on('response', (r) => r.status() >= 400 && failedResponses.push(`${r.status()} ${r.request().method()} ${r.url()}`));
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text()));
   page.on('pageerror', (e) => consoleErrors.push(String(e)));
   page.on('request', (r) => {
@@ -71,6 +73,7 @@ export async function openBrowser(stack) {
     page,
     consoleErrors,
     external,
+    failedResponses,
     async close() {
       await browser.close();
       server.close();
@@ -116,6 +119,7 @@ export async function runSteps(session, steps, { title, ignoreConsole = [] }) {
     if (relevant.length) {
       failed++;
       console.log('Erros no console (inclui violações de CSP):\n  ' + relevant.join('\n  '));
+      if (session.failedResponses.length) console.log('Respostas com erro:\n  ' + session.failedResponses.join('\n  '));
     }
     if (session.external.length) {
       failed++;

@@ -4,6 +4,9 @@ import { createAuthService } from '@/services/auth/authService';
 import { createCatalogService } from '@/services/catalog/catalogService';
 import { createConsentService } from '@/services/consents/consentService';
 import { createExportService } from '@/services/export/exportService';
+import { createAttachmentService } from '@/services/maintenance/attachmentService';
+import { createCategoryService } from '@/services/maintenance/categoryService';
+import { createMaintenanceService } from '@/services/maintenance/maintenanceService';
 import { createProfileService } from '@/services/profile/profileService';
 import { getSupabase } from '@/services/supabase/client';
 import { createVehiclePhotoService } from '@/services/vehicles/vehiclePhotoService';
@@ -22,6 +25,9 @@ export function useServices() {
       catalog: createCatalogService(client),
       vehicles: createVehicleService(client),
       vehiclePhotos: createVehiclePhotoService(client),
+      categories: createCategoryService(client),
+      maintenances: createMaintenanceService(client),
+      attachments: createAttachmentService(client),
     };
   }, []);
 }

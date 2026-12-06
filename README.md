@@ -46,6 +46,7 @@ Sem Supabase configurado, o app abre em modo de **pré-visualização** (só for
 | `npm test` | Testes unitários (Jest) |
 | `npm run test:web-smoke` | Build web + teste de fumaça no Chromium (Playwright do ambiente), incluindo o OCR com notas fictícias |
 | `npm run test:web-auth` | Build web de produção apontando para o Supabase local + E2E de cadastro, login, recuperação de senha, perfil, consentimentos e exportação |
+| `npm run test:web-maintenance` | Build web de produção contra o Supabase local + E2E de Manutenções (OCR da nota fictícia, revisão, itens, hodômetro, retroativa, tipo personalizado, garantia, histórico, edição, exclusão) |
 | `npm run test:web-garage` | Build web de produção contra o Supabase local + E2E da Garagem (catálogo, manual, foto fictícia, km, edição, exclusão) |
 | `npm run legal:export` | Regenera `docs/legal/*.md` a partir dos textos do app (`--check` só confere) |
 | `npm run brand:generate` | Regenera ícones, splash e imagens do PWA a partir de `assets/brand/` |
@@ -98,6 +99,7 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 | 1. Fundação | Concluída; aguarda validação no iPhone e no Android (P2) |
 | 2. Banco | Concluída (Supabase local) |
 | 3. Auth e perfil | Concluída (Supabase local); exclusão de conta aguarda o P3 |
-| 4. Garagem | Concluída nesta entrega (Supabase local); aguarda aprovação |
+| 4. Garagem | Concluída e aprovada |
+| 5. Manutenções | Concluída nesta entrega (Supabase local, sem novo deploy); aguarda aprovação |
 | Web de homologação | No ar: https://minha-garagem.expo.app (pré-visualização de telas, sem backend) |
-| 5 a 9 | Pendentes |
+| 6 a 9 | Pendentes |

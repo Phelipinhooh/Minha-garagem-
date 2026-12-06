@@ -1,4 +1,4 @@
-# Banco de dados (Etapa 2)
+# Banco de dados (Etapas 2 a 5)
 
 PostgreSQL do Supabase, com migrations versionadas em `supabase/migrations/`. As mesmas migrations rodam no Supabase local (Docker) e no projeto Free de homologação.
 
@@ -67,9 +67,9 @@ Garantias, em camadas:
 | `create_maintenance`, **retroativa** (data < cadastro, D1) | km menor que o do cadastro e entre as retroativas vizinhas. Marca `is_retroactive` e **não** altera `current_odometer` |
 | Data futura | Rejeitada (fuso America/Sao_Paulo) |
 | `update_odometer` | Atualização manual (ou sugerida por OCR do hodômetro) com km **>** último |
-| `update_maintenance` | Novo km entre as vizinhas; nunca reduz `current_odometer` |
+| `update_maintenance` | Novo km entre as vizinhas; nunca reduz `current_odometer`. No mesmo dia, valem como vizinhas as leituras registradas antes e depois desta (`created_at`; empate pelo km original). Ver "Edição no mesmo dia" |
 | `correct_odometer_reading` | Única via de redução: exige motivo (≥ 5 caracteres), respeita as vizinhas e grava em `odometer_corrections` |
-| Excluir manutenção | A leitura fica, com `maintenance_id = NULL`. O hodômetro não diminui |
+| Excluir manutenção (`delete_maintenance`) | Itens, anexos e OCR saem em cascata; a leitura fica, com `maintenance_id = NULL`. O hodômetro não diminui. Devolve os caminhos dos anexos para o app apagar no Storage |
 | Excluir veículo | Cascata: manutenções, leituras, lembretes, anexos (registros). Os arquivos do Storage são apagados pelo app (Etapa 4/6) |
 
 **Idempotência:** `create_maintenance` exige `p_client_request_id` (UUID gerado no app por tentativa de salvar). Repetir a requisição devolve o mesmo resultado (`replayed: true`) sem duplicar. `create_vehicle` aceita o mesmo mecanismo.
@@ -77,6 +77,16 @@ Garantias, em camadas:
 **Erros:** SQLSTATE `P0001`, mensagem em português pronta para o usuário e código estável no `hint`. Exemplos de código: `odometer_not_increasing`, `odometer_out_of_sequence`, `odometer_retroactive_out_of_range`, `odometer_would_decrease`, `future_date`, `duplicate_plate`, `invalid_plate`, `vehicle_not_found`.
 
 Mensagem padrão: "Quilometragem inválida. Informe um valor maior que o último hodômetro registrado para este veículo: 25.000 km."
+
+**Edição no mesmo dia (Etapa 5):** as leituras guardam só a data, sem horário. Na edição e na correção, as outras leituras do mesmo dia limitam pela ordem em que foram registradas: as anteriores dão o limite inferior e as posteriores, o superior. Antes, todas as do dia contavam como anteriores, e não era possível corrigir o km de uma manutenção feita no mesmo dia de outra mais recente. O cadastro continua exigindo km maior que tudo até a data.
+
+## Manutenções (Etapa 5)
+
+- **"Outros" exige descrição:** o gatilho `maintenance_records_custom_type` recusa a categoria do sistema "Outros" sem `custom_type` (código `custom_type_required`).
+- **Tipos personalizados (seção 9.3):** o usuário insere em `maintenance_categories`. O gatilho preenche o dono e `is_system = false`, e a RLS esconde a categoria das outras pessoas. Nome único por usuário, sem diferenciar maiúsculas. O app cria o tipo valendo para todos os veículos (`vehicle_type_id` nulo).
+- **`replace_maintenance_attachment(maintenance, tipo, arquivo, tamanho)`:** registra ou troca a foto da nota de forma atômica (um anexo por tipo) e devolve `previous_path`, para o app apagar o arquivo anterior. O arquivo já foi enviado para `{uid}/{maintenance_id}/nota-{timestamp}.jpg`; o CHECK de caminho continua valendo.
+- **`delete_maintenance(id)`:** veja a tabela acima. Devolve `{ maintenance_attachments: [...], current_odometer }`.
+- **Resultado do OCR:** `maintenance_ocr_results` guarda só os campos sugeridos (emitente, data, total, marca e itens), com `reviewed_by_user = true`. O CHECK do banco recusa `rawText`/`text`/`lines`.
 
 ## Exclusão de veículo (`delete_vehicle`)
 
@@ -99,7 +109,7 @@ Mensagem padrão: "Quilometragem inválida. Informe um valor maior que o último
 | Suíte | Onde | O que cobre |
 |---|---|---|
 | pgTAP (146 asserções) | `supabase/tests/*.test.sql` | RLS cruzada entre usuários; escritas proibidas; anônimo; km igual/menor/maior; data intermediária; retroativas; data futura; idempotência; edição; correção auditada; exclusão; gatilho; placas; catálogo; anexos; OCR; lembretes; consentimentos |
-| Integração (Jest, Node) | `tests/integration/` | Pela API real: cadastro no Auth + perfil; RLS; mensagem e `hint` de erro; **concorrência** (10 manutenções simultâneas com o mesmo km → 1 gravada); idempotência em paralelo; Storage privado (pasta alheia, URL pública, URL assinada, 400 KB, MIME); estatísticas só para `service_role`. Etapa 3 (`auth.int.test.ts`): cadastro com consentimentos, recusa sem aceite, e-mail duplicado, senha errada, OTP de cadastro, recuperação com o código lido no mailpit, troca de senha, perfil, revogação de marketing, portão de consentimento, exportação sem dados alheios. Etapa 4 (`garage.int.test.ts`): catálogo; cadastro pelo catálogo e manual sem alterar o catálogo; idempotência; placa duplicada × outro usuário; edição sem mexer no hodômetro; km igual/menor recusado; foto privada (URL assinada, troca apagando a anterior, sem órfão quando o veículo é alheio); exclusão com limpeza do Storage |
+| Integração (Jest, Node) | `tests/integration/` | Pela API real: cadastro no Auth + perfil; RLS; mensagem e `hint` de erro; **concorrência** (10 manutenções simultâneas com o mesmo km → 1 gravada); idempotência em paralelo; Storage privado (pasta alheia, URL pública, URL assinada, 400 KB, MIME); estatísticas só para `service_role`. Etapa 3 (`auth.int.test.ts`): cadastro com consentimentos, recusa sem aceite, e-mail duplicado, senha errada, OTP de cadastro, recuperação com o código lido no mailpit, troca de senha, perfil, revogação de marketing, portão de consentimento, exportação sem dados alheios. Etapa 4 (`garage.int.test.ts`): catálogo; cadastro pelo catálogo e manual sem alterar o catálogo; idempotência; placa duplicada × outro usuário; edição sem mexer no hodômetro; km igual/menor recusado; foto privada (URL assinada, troca apagando a anterior, sem órfão quando o veículo é alheio); exclusão com limpeza do Storage. Etapa 5 (`maintenance.int.test.ts`): categorias comuns + específicas, sem repetir; tipo personalizado isolado e sem nome repetido; km igual/menor recusado e maior atualizando o hodômetro; itens com total separado; idempotência; duas gravações concorrentes; "Outros" sem descrição; data futura; ordem do histórico; nota privada (URL assinada, troca apagando a anterior, outro usuário não baixa nem anexa); OCR sem texto bruto; edição (incluindo duas no mesmo dia) sem reduzir o hodômetro; isolamento entre usuários; exclusão apagando a nota e mantendo o hodômetro |
 | Seed | `scripts/db-test.mjs` | 2 reaplicações sem duplicar e sem tocar dados de usuário |
 
 Os dados de teste são sintéticos: e-mails `@example.test`, placas fictícias com prefixo `ZZ` (ver [PLATES.md](PLATES.md)) e notas fictícias.

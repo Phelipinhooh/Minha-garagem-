@@ -407,6 +407,9 @@ isOneToOne: false
 "create_vehicle":
 { Args: { "p_brand_id"?: string,"p_client_request_id"?: string,"p_current_odometer": number,"p_custom_brand"?: string,"p_custom_model"?: string,"p_engine_description"?: string,"p_license_plate"?: string,"p_manufacture_year": number,"p_model_id"?: string,"p_model_year"?: number,"p_other_type_description"?: string,"p_usage_type"?: string,"p_vehicle_type_id": string }; Returns: string
                            },
+"delete_maintenance":
+{ Args: { "p_maintenance_id": string }; Returns: Json
+                           },
 "delete_vehicle":
 { Args: { "p_vehicle_id": string }; Returns: Json
                            },
@@ -453,6 +456,9 @@ isOneToOne: false
                            },
 "raise_business_error":
 { Args: { "p_code": string,"p_message": string }; Returns: undefined
+                           },
+"replace_maintenance_attachment":
+{ Args: { "p_document_type": string,"p_file_name": string,"p_file_size": number,"p_maintenance_id": string }; Returns: Json
                            },
 "require_user":
 { Args: Record<PropertyKey, never>; Returns: string

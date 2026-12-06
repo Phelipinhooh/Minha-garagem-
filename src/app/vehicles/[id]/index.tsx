@@ -8,11 +8,13 @@ import { FormTextField } from '@/components/forms/FormTextField';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+import { MaintenanceRow } from '@/components/maintenance/MaintenanceRow';
 import { ListRow } from '@/components/ui/ListRow';
 import { Notice } from '@/components/ui/Notice';
 import { Screen } from '@/components/ui/Screen';
 import { VehiclePhoto } from '@/components/vehicles/VehiclePhoto';
 import { formatPlate } from '@/domain/plate';
+import { useMaintenances } from '@/features/maintenance/useMaintenances';
 import { deletionWarning, formatKm, usageLabel, vehicleTitle, vehicleTypeLabel, yearLabel } from '@/domain/vehicle';
 import {
   useDeleteVehicle,
@@ -52,6 +54,8 @@ export default function VehicleDetailScreen() {
 function VehicleDetail({ vehicle, photoFailed }: { vehicle: Vehicle; photoFailed: boolean }) {
   const photos = useVehiclePhotoUrls([vehicle.photoPath]);
   const dependents = useVehicleDependents(vehicle.id);
+  const maintenances = useMaintenances(vehicle.id);
+  const recent = (maintenances.data ?? []).slice(0, 3);
   const remove = useDeleteVehicle(vehicle.id);
   const [confirming, setConfirming] = useState(false);
   const [odometerOpen, setOdometerOpen] = useState(false);
@@ -94,10 +98,28 @@ function VehicleDetail({ vehicle, photoFailed }: { vehicle: Vehicle; photoFailed
         <Button label="Atualizar quilometragem" variant="secondary" onPress={() => setOdometerOpen(true)} />
       </Card>
 
+      <Button
+        label="+ Registrar manutenção"
+        onPress={() => router.push({ pathname: '/vehicles/[id]/maintenance/new', params: { id: vehicle.id } })}
+      />
+
       <Card title="Manutenções e lembretes">
-        <ListRow icon="construct-outline" title="Histórico de manutenções" subtitle={countLabel(counts.maintenances, 'manutenção', 'manutenções')} />
+        <ListRow
+          icon="construct-outline"
+          title="Histórico de manutenções"
+          subtitle={countLabel(counts.maintenances, 'manutenção', 'manutenções')}
+          onPress={() => router.push({ pathname: '/vehicles/[id]/maintenance', params: { id: vehicle.id } })}
+        />
+        {recent.length ? (
+          <View style={styles.recent}>
+            <Text style={styles.hint}>Mais recentes</Text>
+            {recent.map((m) => (
+              <MaintenanceRow key={m.id} maintenance={m} onPress={() => router.push({ pathname: '/maintenances/[id]', params: { id: m.id } })} />
+            ))}
+          </View>
+        ) : null}
         <ListRow icon="alarm-outline" title="Lembretes" subtitle={countLabel(counts.reminders, 'lembrete', 'lembretes')} />
-        <Text style={styles.hint}>O registro de manutenções chega na próxima etapa desta versão de testes.</Text>
+        <Text style={styles.hint}>Os lembretes chegam numa próxima etapa desta versão de testes.</Text>
       </Card>
 
       <Button label="Editar veículo" onPress={() => router.push({ pathname: '/vehicles/[id]/edit', params: { id: vehicle.id } })} />
@@ -181,7 +203,7 @@ function OdometerDialog({ vehicle, visible, onClose }: { vehicle: Vehicle; visib
           {update.isError ? <Notice tone="danger" message={errorMessage(update.error)} /> : null}
           <Button label="Salvar quilometragem" onPress={() => void submit()} loading={update.isPending} />
           <Button label="Cancelar" variant="ghost" onPress={close} disabled={update.isPending} />
-          <Text style={styles.hint}>Digitou errado antes? A correção de registros antigos, com motivo, chega junto com o histórico.</Text>
+          <Text style={styles.hint}>Digitou errado antes? A correção de registros antigos, com motivo, chega junto com os filtros do histórico.</Text>
         </Pressable>
       </Pressable>
     </Modal>
@@ -196,6 +218,7 @@ const styles = StyleSheet.create({
   infoValue: { ...typography.bodyStrong, color: colors.text, flexShrink: 1, textAlign: 'right' },
   km: { ...typography.title, color: colors.text },
   hint: { ...typography.caption, color: colors.textMuted },
+  recent: { gap: spacing.xs, paddingLeft: spacing.sm },
   backdrop: { flex: 1, backgroundColor: 'rgba(15, 23, 42, 0.55)', justifyContent: 'center', padding: spacing.lg },
   dialog: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: 460, alignSelf: 'center' },
   dialogTitle: { ...typography.heading, color: colors.text },

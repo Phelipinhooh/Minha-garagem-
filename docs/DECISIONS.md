@@ -80,6 +80,27 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | CSP do build: `img-src` inclui o Supabase local, como o `connect-src` | Permite exibir as fotos no E2E contra o Supabase local; o Supabase de homologação já é coberto por `*.supabase.co` |
 | Correção auditada do km fica para a Etapa 6 | Como no plano aprovado, junto com o histórico; a RPC já existe |
 
+## Decisões técnicas da Etapa 5 (baixo risco, documentadas)
+
+| Decisão | Motivo |
+|---|---|
+| Revisão obrigatória: com campos lidos pelo OCR, salvar exige marcar "Conferi os dados lidos da nota" | Critério da Etapa 5 ("revisão obrigatória antes de salvar"); o OCR nunca salva sozinho |
+| Campos lidos ficam marcados com "Lido da nota, confira" até o usuário alterá-los | Seção 10.3: não apresentar dado incerto como confirmado |
+| Itens da nota vêm todos marcados; só os marcados são gravados; o total pago fica em "Valor pago" | Seção 10.3: selecionar itens e não duplicar o total |
+| Marca da peça só com o rótulo "Marca:" na nota | Sem padrão forte, o campo fica vazio (nunca chutado) |
+| Ordem do salvamento: RPC da manutenção → upload da nota → registro do anexo → OCR revisado | Anti-órfãos (10.7): falha na nota não desfaz a manutenção, e o detalhe permite anexar de novo |
+| Troca de nota por RPC atômica (`replace_maintenance_attachment`), que devolve o caminho anterior | Um anexo por tipo, sem janela com dois registros; o arquivo anterior é apagado depois |
+| Exclusão de manutenção por RPC (`delete_maintenance`), que devolve os caminhos dos anexos | Mesmo padrão do veículo; o hodômetro não diminui (a leitura fica sem vínculo) |
+| "Outros" exige descrição também no banco (gatilho) | Seção 9.3; a regra vale mesmo fora do app |
+| Tipo personalizado vale para todos os veículos do usuário | Mais simples para o usuário; a RLS mantém o tipo invisível para outras pessoas |
+| Sugestão de km pela foto do painel sem guardar a foto | Seção 10.5 (secundário) e D7; só sugere valor acima do último registro |
+| Validação imediata do km no formulário só para datas a partir da última leitura | Retroativas e datas intermediárias dependem das leituras vizinhas: o banco valida e devolve a mensagem certa |
+| Garantia em dias ou meses grava também a data de vencimento calculada | Facilita os lembretes (Etapa 7); 31/01 + 1 mês = 28/02 |
+| Edição/correção no mesmo dia ordena as leituras pelo registro (`created_at`) | As leituras guardam só a data; antes, o km de uma manutenção feita no mesmo dia de outra mais recente não podia ser corrigido |
+| Campo de data: `<input type="date">` na web (seletor do Safari) e `@react-native-community/datetimepicker` no Android | Componentes nativos de cada plataforma; dependência gratuita, instalada com `expo install` (versão da SDK 58) |
+| Histórico simples (cronológico) nesta etapa; filtros, correção auditada na tela e visualização dos dados do OCR na Etapa 6 | Divisão do Prompt Mestre (19, Etapas 5 e 6) |
+| Servidor estático dos E2E resolve rotas dinâmicas (`/vehicles/123` → `vehicles/[id].html`) | Imita o Expo Hosting; abrir um link direto não dá mais 404 no teste |
+
 ## Deploy de homologação (Expo Hosting Free)
 
 | Decisão | Motivo |

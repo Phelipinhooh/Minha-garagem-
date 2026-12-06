@@ -20,6 +20,8 @@ export interface InvoiceDraft {
   /** Data no formato ISO AAAA-MM-DD */
   date?: string;
   totalAmount?: number;
+  /** Marca da peça, só quando a nota traz o rótulo "Marca:" explícito. */
+  brand?: string;
   items: InvoiceItemDraft[];
 }
 
@@ -118,12 +120,22 @@ function findItems(lines: string[]): InvoiceItemDraft[] {
   return items;
 }
 
+/** Marca: só com rótulo explícito ("MARCA: XPTO"); nunca deduzida do nome do produto. */
+function findBrand(lines: string[]): string | undefined {
+  for (const line of lines) {
+    const m = line.match(/\bMARCA\s*[:\-]\s*([A-Za-zÀ-ÿ0-9][A-Za-zÀ-ÿ0-9 .&-]{1,39})$/i);
+    if (m?.[1]) return m[1].trim();
+  }
+  return undefined;
+}
+
 export function parseInvoice(text: string): InvoiceDraft {
   const lines = text.split(/\r?\n/).map(normalizeLine).filter(Boolean);
   return {
     issuerName: findIssuer(lines),
     date: findDate(lines),
     totalAmount: findTotal(lines),
+    brand: findBrand(lines),
     items: findItems(lines),
   };
 }

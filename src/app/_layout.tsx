@@ -39,6 +39,10 @@ function RootNavigator() {
         <Stack.Screen name="vehicles/new" options={{ headerShown: true, title: 'Adicionar veículo' }} />
         <Stack.Screen name="vehicles/[id]/index" options={{ headerShown: true, title: 'Veículo' }} />
         <Stack.Screen name="vehicles/[id]/edit" options={{ headerShown: true, title: 'Editar veículo' }} />
+        <Stack.Screen name="vehicles/[id]/maintenance/index" options={{ headerShown: true, title: 'Histórico' }} />
+        <Stack.Screen name="vehicles/[id]/maintenance/new" options={{ headerShown: true, title: 'Registrar manutenção' }} />
+        <Stack.Screen name="maintenances/[id]/index" options={{ headerShown: true, title: 'Manutenção' }} />
+        <Stack.Screen name="maintenances/[id]/edit" options={{ headerShown: true, title: 'Editar manutenção' }} />
         <Stack.Screen name="profile/change-password" options={{ headerShown: true, title: 'Alterar senha' }} />
         <Stack.Screen name="profile/consents" options={{ headerShown: true, title: 'Consentimentos' }} />
         <Stack.Screen name="profile/privacy" options={{ headerShown: true, title: 'Meus dados e privacidade' }} />

@@ -38,7 +38,26 @@ Trocar o provedor não altera o formulário nem o banco.
 - Campo sem padrão forte fica **vazio**, nunca é chutado. Exemplo: o emitente só é sugerido se houver linha de CNPJ.
 - O total pago fica separado dos valores de cada item, sem soma duplicada.
 - Datas inválidas ou futuras são ignoradas.
-- O texto bruto **não é persistido**. Na Etapa 5, só os campos revisados vão para `maintenance_ocr_results`.
+- O texto bruto **não é persistido**. Só os campos revisados vão para `maintenance_ocr_results`.
+- Marca da peça: só com o rótulo explícito "Marca:" na nota. Nunca é deduzida do nome do produto.
+
+## Fluxo no app (Etapa 5)
+
+Tela **Registrar manutenção**, cartão **"Nota fiscal (opcional)"**:
+
+1. **Escolher a foto.** No Android: "Fotografar nota fiscal" ou "Escolher da galeria". Na web/iPhone: "Fotografar ou escolher a nota", que no Safari oferece câmera ou fototeca.
+2. **Comprimir e ler.** A foto é comprimida no aparelho (lado maior até 1600 px, até 300 KB, sem EXIF) e lida pelo provedor local. `src/domain/ocr/invoiceToForm.ts` transforma o resultado em sugestões:
+   - oficina, data, total pago, marca e peça/serviço (o primeiro item, se o campo estiver vazio);
+   - a lista de itens, todos marcados, com valor por item. O usuário desmarca os que não fazem parte.
+3. **Marcar o que foi lido.** Os campos preenchidos mostram "Lido da nota, confira" até o usuário alterá-los.
+4. **Revisão obrigatória.** Quando o OCR preencheu algo, só é possível salvar depois de marcar "Conferi os dados lidos da nota e corrigi o que era preciso".
+5. **Falha ou leitura vazia.** Aparece um aviso claro, a foto continua anexada e o formulário segue manual. Há "Ler de novo" (reprocessamento) e "Remover foto".
+6. **Salvar.** Manutenção (RPC transacional) → upload da nota → registro do anexo → campos revisados do OCR. Se a nota falhar, a manutenção fica salva e o detalhe permite anexar de novo.
+
+**Km pela foto do painel (seção 10.5, secundário).**
+- "Sugerir km pela foto do painel" usa `parseOdometer`: só sugere o menor número acima do último km registrado e marca o campo com "Lido da foto do painel, confira".
+- A foto do painel **não é guardada** (D7).
+- O km continua sempre digitável e passa pela mesma validação.
 
 ## Spike da Etapa 1
 
