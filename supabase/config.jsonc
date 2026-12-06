@@ -229,7 +229,7 @@
 
     "rate_limit": {
       // Number of emails that can be sent per hour. Requires auth.email.smtp to be enabled.
-      "email_sent": 2,
+      "email_sent": 100, // só no local (testes). Na homologação vale o limite do SMTP embutido.
       // Number of SMS messages that can be sent per hour. Requires auth.sms to be enabled.
       "sms_sent": 30,
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
@@ -237,9 +237,9 @@
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
       "token_refresh": 150,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      "sign_in_sign_ups": 300, // folga para os testes locais
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      "token_verifications": 300, // folga para os testes locais
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
@@ -283,13 +283,22 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Modelos em português com o código de 6 dígitos (D3). Na homologação,
+      // colar o mesmo conteúdo em Authentication > Email Templates.
+      "template": {
+        "confirmation": {
+          "subject": "Minha Garagem: seu código de confirmação",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Minha Garagem: código para redefinir a senha",
+          "content_path": "./supabase/templates/recovery.html"
+        },
+        "email_change": {
+          "subject": "Minha Garagem: confirme o novo e-mail",
+          "content_path": "./supabase/templates/email_change.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

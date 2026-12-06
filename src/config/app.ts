@@ -1,3 +1,5 @@
+import Constants from 'expo-constants';
+
 /** Regras configuráveis centralizadas (ver Prompt Mestre, seção 12.3). */
 export const reminderThresholds = {
   daysBeforeDue: 7,
@@ -21,3 +23,6 @@ export const locale = {
   currency: 'BRL',
   defaultTimeZone: 'America/Sao_Paulo',
 } as const;
+
+/** Versão do app (app.json/package.json), usada na exportação de dados. */
+export const appVersion: string = Constants.expoConfig?.version ?? '0.0.0';

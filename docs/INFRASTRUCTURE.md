@@ -46,6 +46,13 @@ Medidas para economizar:
 - **Cloudflare Pages Free**: limite mensal de builds.
 - **Resend Free**: cota diária e mensal de e-mails, com um único domínio.
 
+## E-mail do Auth (códigos de 6 dígitos)
+
+- **Local**: o mailpit (`http://127.0.0.1:54324`) recebe todos os e-mails; nada sai da máquina. Os testes leem os códigos por ele.
+- **Modelos em português** em `supabase/templates/` (`confirmation`, `recovery`, `email_change`), com o código `{{ .Token }}`. Na homologação (P3), colar o conteúdo em Authentication → Email Templates.
+- **Homologação, até o Resend (D2)**: SMTP embutido do Supabase, que tem limite baixo de envios por hora e só entrega para endereços da equipe do projeto. Por isso a confirmação de e-mail fica desligada e os testes de recuperação usam só e-mails da equipe.
+- **Limites de envio** de `supabase/config.jsonc` foram aumentados **só no ambiente local**, para os testes. Na homologação valem os padrões do painel.
+
 ## Riscos
 
 - **Pausa por inatividade**: o projeto Supabase Free pausa após **1 semana sem uso**. A retomada é manual pelo painel. Mitigação: ping semanal (D8), consulta leve ao catálogo público às segundas.

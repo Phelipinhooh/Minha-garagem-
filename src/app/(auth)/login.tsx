@@ -1,39 +1,42 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { TextField } from '@/components/forms/TextField';
+import { FormTextField } from '@/components/forms/FormTextField';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { Button } from '@/components/ui/Button';
 import { Notice } from '@/components/ui/Notice';
 import { Screen } from '@/components/ui/Screen';
-import { isSupabaseConfigured } from '@/config/env';
+import { TextLink } from '@/components/ui/TextLink';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { useServices } from '@/features/services';
 import { loginSchema, type LoginInput } from '@/schemas/auth';
-import { getSupabase } from '@/services/supabase/client';
+import { errorMessage } from '@/services/errors';
 import { colors, spacing, typography } from '@/theme';
 
 export default function LoginScreen() {
+  const services = useServices();
   const { canUsePreview, enterPreview } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const {
     control,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema), defaultValues: { email: '', password: '' } });
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     setSubmitError(null);
-    const supabase = getSupabase();
-    if (!supabase) return;
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
-    if (error) {
-      setSubmitError(
-        error.message.toLowerCase().includes('invalid')
-          ? 'E-mail ou senha incorretos.'
-          : 'Não foi possível entrar agora. Verifique sua conexão e tente novamente.',
-      );
+    try {
+      await services!.auth.signIn(email, password);
+      // A navegação para a Garagem acontece pelas guardas do layout.
+    } catch (error) {
+      const message = errorMessage(error);
+      if ((error as { code?: string }).code === 'email_not_confirmed') {
+        router.push({ pathname: '/verify-email', params: { email } });
+      }
+      setSubmitError(message);
     }
   });
 
@@ -44,55 +47,45 @@ export default function LoginScreen() {
         <Text style={styles.tagline}>Seu assistente para cuidar dos seus veículos.</Text>
       </View>
 
-      {isSupabaseConfigured ? (
+      {services ? (
         <View style={styles.form}>
-          <Controller
+          <FormTextField
             control={control}
             name="email"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextField
-                label="E-mail"
-                onDark
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                autoCapitalize="none"
-                autoComplete="email"
-                keyboardType="email-address"
-                inputMode="email"
-                error={errors.email?.message}
-              />
-            )}
+            label="E-mail"
+            onDark
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            inputMode="email"
+            testID="login-email"
           />
-          <Controller
+          <FormTextField
             control={control}
             name="password"
-            render={({ field: { onChange, onBlur, value } }) => (
-              <TextField
-                label="Senha"
-                onDark
-                value={value}
-                onChangeText={onChange}
-                onBlur={onBlur}
-                secureTextEntry
-                autoComplete="password"
-                error={errors.password?.message}
-              />
-            )}
+            label="Senha"
+            onDark
+            secureTextEntry
+            autoComplete="current-password"
+            onSubmitEditing={() => void onSubmit()}
+            testID="login-password"
           />
           {submitError ? <Notice tone="danger" message={submitError} /> : null}
           <Button label="Entrar" onPress={onSubmit} loading={isSubmitting} />
+          <TextLink label="Esqueci minha senha" onDark onPress={() => router.push('/forgot-password')} />
+          <View style={styles.signup}>
+            <Text style={styles.tagline}>Ainda não tem conta?</Text>
+            <Button label="Criar conta" variant="secondary" onPress={() => router.push('/signup')} />
+          </View>
         </View>
       ) : (
         <View style={styles.form}>
           <Notice
             tone="warning"
             title="Ambiente de desenvolvimento"
-            message="O backend (Supabase) ainda não está configurado neste build. Cadastro e login chegam na Etapa 3."
+            message="O servidor (Supabase) não está configurado neste build. Configure o .env para entrar ou criar conta."
           />
-          {canUsePreview ? (
-            <Button label="Explorar a navegação (pré-visualização)" onPress={enterPreview} />
-          ) : null}
+          {canUsePreview ? <Button label="Explorar a navegação (pré-visualização)" onPress={enterPreview} /> : null}
         </View>
       )}
     </Screen>
@@ -104,4 +97,5 @@ const styles = StyleSheet.create({
   header: { alignItems: 'center', gap: spacing.md, marginBottom: spacing.xl },
   tagline: { ...typography.body, color: colors.textOnBrandMuted, textAlign: 'center' },
   form: { gap: spacing.lg },
+  signup: { gap: spacing.sm, marginTop: spacing.md },
 });

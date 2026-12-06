@@ -4,7 +4,7 @@ Objetivo: o usuário permanece logado ao fechar o app, reiniciar o aparelho ou v
 
 ## Implementação
 
-- `src/services/supabase/client.ts`: `persistSession: true`, `autoRefreshToken: true`, `detectSessionInUrl: false` e `lock: processLock`.
+- `src/services/supabase/client.ts`: `persistSession: true`, `autoRefreshToken: true` e `detectSessionInUrl: false` (sem `lock`: o supabase-js 2.120 já coordena a renovação).
 - `src/features/auth/AuthProvider.tsx`:
   - restaura a sessão na abertura e escuta `onAuthStateChange`;
   - no nativo, liga e desliga a renovação automática conforme o app entra e sai do primeiro plano;

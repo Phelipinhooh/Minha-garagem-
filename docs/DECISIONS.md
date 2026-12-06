@@ -46,8 +46,26 @@ Planejamento (Etapa 0, revisão 2), aprovado pelo proprietário.
 | Anexos só JPEG, até 400 KB, caminho `{user_id}/{maintenance_id}/arquivo.jpg` | O app sempre comprime para JPEG (~300 KB); o limite fica no bucket e na tabela |
 | `maintenance_ocr_results` recusa texto bruto e provedores fora do aparelho | Reforça no banco a regra de OCR só local e de dados mínimos |
 
+## Decisões técnicas da Etapa 3 (baixo risco, documentadas)
+
+| Decisão | Motivo |
+|---|---|
+| Consentimentos gravados pelo gatilho de cadastro (`raw_user_meta_data.consents`), na mesma transação da conta | Atômico: não existe conta sem aceite registrado; a data/hora é do servidor |
+| Cadastro sem aceite de Termos e Privacidade recusado no servidor | Não depende só da validação do app |
+| Usuário criado fora do app (sem `consents`) é aceito pelo banco, mas fica no **portão de consentimento** do app | Mantém os testes e a administração simples, sem uso sem aceite |
+| O portão não bloqueia em falha de rede | Os aceites foram gravados no cadastro; evita trancar o usuário sem conexão. Reavaliado na próxima consulta |
+| Versões vigentes em `src/config/legal.ts`; textos em `src/content/legal/` e cópia gerada em `docs/legal/` | Fonte única; versão nova pede novo aceite a todos e preserva o histórico |
+| Recuperação de senha por código de 6 dígitos, com resposta neutra | Não revela se o e-mail tem conta (D3) |
+| Durante a recuperação, o usuário fica no fluxo até gravar a nova senha (`recoveryInProgress`) | O código autentica antes de a senha ser trocada |
+| Troca de senha reautentica com a senha atual | Protege sessão esquecida aberta |
+| `signOut` com `scope: 'local'` e limpeza do cache do React Query | Sai mesmo sem rede; nenhum dado fica em memória para a próxima conta |
+| Exportação JSON montada por função pura; imagens fora do arquivo | Testável; arquivo leve |
+| Exclusão de conta pelo app desativada até a `delete-account` existir na homologação | A exclusão precisa da `service_role`, que nunca vai para o app. Aviso claro + canal de privacidade |
+| Removida a opção `lock` do cliente Supabase | Obsoleta no supabase-js 2.120, que já coordena a renovação da sessão |
+
 ## Pendente de confirmação do proprietário
 
 - **Identificador do app** (Android `applicationId` / iOS `bundleIdentifier`): `br.com.balcaodamoto.minhagaragem`, baseado no domínio do proprietário.
   - É só um identificador técnico, sem vínculo funcional com o Balcão da Moto.
   - **Fica permanente após a primeira publicação na Play Store.** Pode ser trocado livremente até lá.
+- **P4 — Controlador e canal de privacidade**: razão social, CNPJ, endereço, encarregado (DPO) e e-mail de privacidade para os Termos e a Política (ver [LGPD.md](LGPD.md)). Até lá, os textos têm marcadores e o app mostra "canal de privacidade em definição".

@@ -15,6 +15,12 @@ interface AuthContextValue {
   canUsePreview: boolean;
   enterPreview(): void;
   signOut(): Promise<void>;
+  /**
+   * Recuperação de senha em andamento: o código já autenticou, mas a nova
+   * senha ainda não foi gravada. Mantém o usuário no fluxo de recuperação.
+   */
+  recoveryInProgress: boolean;
+  setRecoveryInProgress(value: boolean): void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -23,6 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [status, setStatus] = useState<AuthStatus>(isSupabaseConfigured ? 'loading' : 'signedOut');
   const [previewMode, setPreviewMode] = useState(false);
+  const [recoveryInProgress, setRecoveryInProgress] = useState(false);
   const canUsePreview = !isSupabaseConfigured && !isProduction;
 
   useEffect(() => {
@@ -65,12 +72,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     setPreviewMode(false);
     const supabase = getSupabase();
-    if (supabase) await supabase.auth.signOut();
+    // scope 'local': encerra a sessão deste aparelho mesmo sem rede.
+    if (supabase) await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ status, session, previewMode, canUsePreview, enterPreview, signOut }),
-    [status, session, previewMode, canUsePreview, enterPreview, signOut],
+    () => ({
+      status,
+      session,
+      previewMode,
+      canUsePreview,
+      enterPreview,
+      signOut,
+      recoveryInProgress,
+      setRecoveryInProgress,
+    }),
+    [status, session, previewMode, canUsePreview, enterPreview, signOut, recoveryInProgress],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -84,6 +101,6 @@ export function useAuth(): AuthContextValue {
 
 /** Usuário pode ver as áreas autenticadas (sessão real ou pré-visualização de desenvolvimento). */
 export function useIsAuthenticated(): boolean {
-  const { status, previewMode } = useAuth();
-  return status === 'signedIn' || previewMode;
+  const { status, previewMode, recoveryInProgress } = useAuth();
+  return (status === 'signedIn' && !recoveryInProgress) || previewMode;
 }

@@ -1,4 +1,4 @@
-import { createClient, processLock, type SupabaseClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from '@/config/env';
 import { sessionStorage } from '@/services/auth/sessionStorage';
@@ -22,7 +22,6 @@ export function getSupabase(): AppSupabaseClient | null {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false,
-        lock: processLock,
       },
     });
   }

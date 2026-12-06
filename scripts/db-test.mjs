@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const EXCLUDED = 'studio,imgproxy,logflare,vector,supavisor,edge-runtime,mailpit,realtime,postgres-meta';
+const EXCLUDED = 'studio,imgproxy,logflare,vector,supavisor,edge-runtime,realtime,postgres-meta';
 
 function run(cmd, args, options = {}) {
   console.log(`\n$ ${cmd} ${args.join(' ')}`);

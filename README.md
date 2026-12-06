@@ -45,6 +45,8 @@ Sem Supabase configurado, o app abre em modo de **pré-visualização** (só for
 | `npm run lint` | ESLint |
 | `npm test` | Testes unitários (Jest) |
 | `npm run test:web-smoke` | Build web + teste de fumaça no Chromium (Playwright do ambiente), incluindo o OCR com notas fictícias |
+| `npm run test:web-auth` | Build web de produção apontando para o Supabase local + E2E de cadastro, login, recuperação de senha, perfil, consentimentos e exportação |
+| `npm run legal:export` | Regenera `docs/legal/*.md` a partir dos textos do app (`--check` só confere) |
 | `npm run brand:generate` | Regenera ícones, splash e imagens do PWA a partir de `assets/brand/` |
 | `npm run ocr:setup` | Copia os arquivos do Tesseract.js para `public/ocr` (o build web já roda isso) |
 | `npm run db:start` / `db:stop` | Sobe/para o Supabase local (Docker) |
@@ -82,6 +84,7 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 - [Sessão persistente](docs/SESSION.md)
 - [Banco de dados](docs/DATABASE.md)
 - [Placas](docs/PLATES.md)
+- [LGPD](docs/LGPD.md) e textos jurídicos v1 em [docs/legal](docs/legal)
 - [Decisões aprovadas](docs/DECISIONS.md)
 
 ## Status das etapas
@@ -90,5 +93,6 @@ docs/             arquitetura, infraestrutura, PWA, OCR, sessão, decisões
 |---|---|
 | 0. Planejamento | Aprovado (revisão 2) |
 | 1. Fundação | Concluída; aguarda validação no iPhone e no Android (P2) |
-| 2. Banco | Concluída nesta entrega (Supabase local); aguarda aprovação |
-| 3 a 9 | Pendentes |
+| 2. Banco | Concluída (Supabase local) |
+| 3. Auth e perfil | Concluída nesta entrega (Supabase local); exclusão de conta aguarda o P3; aguarda aprovação |
+| 4 a 9 | Pendentes |

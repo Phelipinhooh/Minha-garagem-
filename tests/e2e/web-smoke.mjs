@@ -66,7 +66,7 @@ try {
     await page.getByRole('tab', { name: /Lembretes/ }).click();
     await page.getByText('Nenhum lembrete ainda').waitFor();
     await page.getByRole('tab', { name: /Perfil/ }).click();
-    await page.getByText('Pré-visualização (sem conta)').waitFor();
+    await page.getByText('Pré-visualização sem conta', { exact: false }).waitFor();
   });
 
   check('OCR local (Tesseract.js) lê a nota fictícia nítida', async () => {
